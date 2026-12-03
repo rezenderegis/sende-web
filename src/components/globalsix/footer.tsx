@@ -28,7 +28,7 @@ export default function GlobalSixFooter() {
           <div className="space-y-3 text-sm text-white/50">
             <p className="flex items-start gap-2">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#8257E5]" />
-              comercial@globalsix.com
+              globalsix.comercial@gmail.com
             </p>
             <p className="flex items-start gap-2">
               <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#8257E5]" />

@@ -336,7 +336,7 @@ function Contact() {
           <div className="mt-8 space-y-4">
             <p className="flex items-center gap-3 text-sm text-black/70">
               <Mail className="h-4 w-4 text-[#8257E5]" />
-              comercial@globalsix.com
+              globalsix.comercial@gmail.com
             </p>
             <p className="flex items-center gap-3 text-sm text-black/70">
               <Phone className="h-4 w-4 text-[#8257E5]" />

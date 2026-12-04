@@ -20,7 +20,7 @@ export default function LandingFooter() {
   return (
     <footer className="border-t border-[#EEF2F6] bg-teal-900">
       <div className="mx-auto max-w-6xl px-6 py-12">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="space-y-4">
             <Image
               src="/brand/sende-lockup.svg"
@@ -65,6 +65,18 @@ export default function LandingFooter() {
                 </li>
               ))}
             </ul>
+          </div>
+
+          <div id="contato">
+            <p className="mb-4 text-xs font-semibold uppercase tracking-wider text-teal-100/50">
+              Contato
+            </p>
+            <a
+              href="mailto:comercial@globalsix.com.br"
+              className="text-sm text-teal-100/70 hover:text-white transition-colors"
+            >
+              comercial@globalsix.com.br
+            </a>
           </div>
         </div>
 

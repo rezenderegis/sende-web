@@ -52,8 +52,8 @@ export default function PoliticaPrivacidadePage() {
           <strong className="text-ink">GlobalSix Technology LTDA</strong>, inscrita no CNPJ
           53.843.384/0001-70, é a controladora dos dados pessoais tratados por meio da plataforma
           Sende. Para dúvidas ou exercício de direitos, entre em contato pelo e-mail{' '}
-          <a href="mailto:privacidade@sende.app.br" className="text-teal-600 underline">
-            privacidade@sende.app.br
+          <a href="mailto:comercial@globalsix.com.br" className="text-teal-600 underline">
+            comercial@globalsix.com.br
           </a>
           .
         </p>
@@ -186,8 +186,8 @@ export default function PoliticaPrivacidadePage() {
         </div>
         <p className="mt-4">
           Para exercer qualquer direito, envie e-mail para{' '}
-          <a href="mailto:privacidade@sende.app.br" className="text-teal-600 underline">
-            privacidade@sende.app.br
+          <a href="mailto:comercial@globalsix.com.br" className="text-teal-600 underline">
+            comercial@globalsix.com.br
           </a>
           . Responderemos em até 15 dias úteis.
         </p>
@@ -235,8 +235,8 @@ export default function PoliticaPrivacidadePage() {
           <p><span className="font-medium text-ink">CNPJ:</span> 53.843.384/0001-70</p>
           <p>
             <span className="font-medium text-ink">E-mail:</span>{' '}
-            <a href="mailto:privacidade@sende.app.br" className="text-teal-600 underline">
-              privacidade@sende.app.br
+            <a href="mailto:comercial@globalsix.com.br" className="text-teal-600 underline">
+              comercial@globalsix.com.br
             </a>
           </p>
         </div>

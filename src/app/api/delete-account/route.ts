@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
     })
 
     // TODO: quando disponível, integrar uma das opções abaixo:
-    // 1. Enviar e-mail via Resend/SendGrid para suporte@sende.com.br
+    // 1. Enviar e-mail via Resend/SendGrid para comercial@globalsix.com.br
     // 2. Criar ticket no sistema interno
     // 3. Chamar endpoint da API para soft-delete + agendar exclusão
 

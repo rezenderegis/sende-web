@@ -236,8 +236,8 @@ export default function TermosDeServicoPage() {
           <p><span className="font-medium text-ink">CNPJ:</span> 53.843.384/0001-70</p>
           <p>
             <span className="font-medium text-ink">E-mail:</span>{' '}
-            <a href="mailto:contato@sende.app.br" className="text-teal-600 underline">
-              contato@sende.app.br
+            <a href="mailto:comercial@globalsix.com.br" className="text-teal-600 underline">
+              comercial@globalsix.com.br
             </a>
           </p>
         </div>

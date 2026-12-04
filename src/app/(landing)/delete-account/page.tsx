@@ -64,7 +64,7 @@ export default function DeleteAccountPage() {
             uma confirmação no e-mail cadastrado quando a exclusão for concluída.
           </p>
           <p className="text-sm text-ink-soft/70">
-            Em caso de dúvidas, entre em contato: <a href="mailto:suporte@sende.com.br" className="text-teal-600 underline">suporte@sende.com.br</a>
+            Em caso de dúvidas, entre em contato: <a href="mailto:comercial@globalsix.com.br" className="text-teal-600 underline">comercial@globalsix.com.br</a>
           </p>
         </div>
       </section>
@@ -199,7 +199,7 @@ export default function DeleteAccountPage() {
 
         <p className="text-center text-xs text-ink-soft/70">
           Dúvidas?{' '}
-          <a href="mailto:suporte@sende.com.br" className="text-teal-600 underline">
+          <a href="mailto:comercial@globalsix.com.br" className="text-teal-600 underline">
             Entre em contato
           </a>
         </p>

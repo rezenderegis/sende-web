@@ -362,7 +362,7 @@ $("faq").innerHTML=faq.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p>
 // Formulário antes do checkout: guarda o lead na planilha e leva pra Kiwify
 // com nome, e-mail e telefone já preenchidos (o checkout lê ?name=&email=&phone=).
 {
-const LEADS_URL = ""; // URL do Apps Script da planilha (termina em /exec)
+const LEADS_URL = "https://script.google.com/macros/s/AKfycby68xQldntLGhGL6_2kqOwBhbHDcny2Y2OTMnYhc5Nj0y9G0jvKjKx0fAaSH40KBGPX0w/exec"; // Apps Script da planilha ia_empresarios
 const dlg=document.getElementById("lead"), form=document.getElementById("lead-form"), err=document.getElementById("lead-err");
 const page=new URLSearchParams(location.search);
 const TRACK=["src","sck","utm_source","utm_medium","utm_campaign","utm_content","utm_term"];

@@ -6,3 +6,6 @@ out/
 build/
 .DS_Store
 *.log
+
+# Cópias locais dos sites do gerenciador (fonte da verdade é o banco)
+/sites/

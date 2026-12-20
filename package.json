@@ -6,7 +6,10 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "site:listar": "node scripts/site.mjs listar",
+    "site:baixar": "node scripts/site.mjs baixar",
+    "site:enviar": "node scripts/site.mjs enviar"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

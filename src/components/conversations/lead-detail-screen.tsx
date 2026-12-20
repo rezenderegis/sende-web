@@ -1,10 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import {
-  ArrowLeft, MessageSquare, Calendar, Plus, Phone, Users as UsersIcon,
+  ArrowLeft, MessageSquare, Calendar, Plus, Phone, PhoneMissed, Voicemail, Users as UsersIcon,
   Send, CheckCircle2, Ban, Pencil, StickyNote, XCircle, RotateCcw,
 } from 'lucide-react'
 import api from '@/lib/api'
@@ -120,6 +120,23 @@ export default function LeadDetailScreen({ deal, onBack }: Props) {
   const [convTemplateKey, setConvTemplateKey] = useState('')
   const [convTemplateVars, setConvTemplateVars] = useState<string[]>([])
 
+  // true entre o clique em "tel:" e a aba voltar a ficar visível — é esse
+  // retorno que dispara o prompt de resultado da ligação. visibilitychange é
+  // o equivalente web do app voltar de segundo plano no celular.
+  const pendingCallRef = useRef(false)
+  const [showCallOutcome, setShowCallOutcome] = useState(false)
+
+  useEffect(() => {
+    function onVisibilityChange() {
+      if (document.visibilityState === 'visible' && pendingCallRef.current) {
+        pendingCallRef.current = false
+        setShowCallOutcome(true)
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', onVisibilityChange)
+  }, [])
+
   function setField(field: 'title' | 'name' | 'email' | 'notes' | 'dealValue' | 'dealOwnerId', value: string) {
     setEditForm((f) => ({ ...f, [field]: value }))
     setDirty(true)
@@ -183,13 +200,53 @@ export default function LeadDetailScreen({ deal, onBack }: Props) {
         ...(convTemplateVars.length > 0 ? { templateVariables: convTemplateVars } : {}),
       })
     },
-    onSuccess: (res) => {
+    onSuccess: async (res) => {
       qc.invalidateQueries({ queryKey: ['deals-kanban'] })
       const conversationId = res.data?.conversationId
       toast({ title: 'Conversa iniciada', variant: 'success' })
+
+      // Mesmo padrão da ligação: o disparo do template já vira uma
+      // atividade concluída na hora, sem precisar de passo extra.
+      try {
+        const [templateName, templateLanguage] = convTemplateKey.split('|')
+        const foRes = await api.post('/follow-ons', {
+          contactId: deal.contactId,
+          dealId: deal.id,
+          type: 'message',
+          scheduledAt: new Date().toISOString(),
+          templateName,
+          templateLanguage,
+          ...(convTemplateVars.length > 0 ? { templateVariables: convTemplateVars } : {}),
+        })
+        await api.patch(`/follow-ons/${foRes.data.id}/complete`)
+        invalidateFollowOns()
+      } catch {
+        // Falha ao logar não pode travar o fluxo principal — a conversa já
+        // foi iniciada de verdade, só a atividade que não ficou registrada.
+      }
+
       if (conversationId) router.push(`/conversations/${conversationId}`)
     },
     onError: (err: any) => toast({ title: 'Erro ao iniciar conversa', description: err.response?.data?.message, variant: 'destructive' }),
+  })
+
+  const logCallMutation = useMutation({
+    mutationFn: async (note: string) => {
+      const res = await api.post('/follow-ons', {
+        contactId: deal.contactId,
+        dealId: deal.id,
+        type: 'call',
+        scheduledAt: new Date().toISOString(),
+        note,
+      })
+      await api.patch(`/follow-ons/${res.data.id}/complete`)
+    },
+    onSuccess: () => {
+      invalidateFollowOns()
+      setShowCallOutcome(false)
+      toast({ title: 'Ligação registrada', variant: 'success' })
+    },
+    onError: (err: any) => toast({ title: 'Erro ao registrar ligação', description: err.response?.data?.message, variant: 'destructive' }),
   })
 
   const updateMutation = useMutation({
@@ -330,7 +387,14 @@ export default function LeadDetailScreen({ deal, onBack }: Props) {
           </div>
           <div className="min-w-0">
             <h2 className="truncate text-base font-semibold text-teal-900 md:text-xl">{deal.title}</h2>
-            <p className="text-xs text-gray-600 md:text-sm">{formatPhone(contact.phone)}</p>
+            <a
+              href={`tel:${contact.phone}`}
+              onClick={() => { pendingCallRef.current = true }}
+              className="inline-flex items-center gap-1 text-xs text-teal-700 hover:underline md:text-sm"
+            >
+              <Phone className="h-3 w-3" />
+              {formatPhone(contact.phone)}
+            </a>
           </div>
         </div>
         {deal.conversation && (
@@ -851,6 +915,50 @@ export default function LeadDetailScreen({ deal, onBack }: Props) {
           onDelete={(id) => deleteMutation.mutate(id)}
           onSaved={invalidateFollowOns}
         />
+      )}
+
+      {showCallOutcome && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          onClick={() => setShowCallOutcome(false)}
+        >
+          <div className="w-full max-w-sm rounded-xl border bg-white p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <h2 className="text-sm font-semibold text-teal-900">Como foi a ligação?</h2>
+            <p className="mt-1 text-xs text-gray-500">Registra a atividade com esse resultado.</p>
+            <div className="mt-4 space-y-2">
+              <button
+                disabled={logCallMutation.isPending}
+                onClick={() => logCallMutation.mutate('Atendeu')}
+                className="flex w-full items-center gap-2 rounded-lg border-2 border-teal-300 bg-white px-3 py-2.5 text-sm font-medium text-teal-800 hover:bg-teal-50 transition-colors disabled:opacity-50"
+              >
+                <Phone className="h-4 w-4" />
+                Atendeu
+              </button>
+              <button
+                disabled={logCallMutation.isPending}
+                onClick={() => logCallMutation.mutate('Não atendeu')}
+                className="flex w-full items-center gap-2 rounded-lg border-2 border-amber-300 bg-white px-3 py-2.5 text-sm font-medium text-amber-800 hover:bg-amber-50 transition-colors disabled:opacity-50"
+              >
+                <PhoneMissed className="h-4 w-4" />
+                Não atendeu
+              </button>
+              <button
+                disabled={logCallMutation.isPending}
+                onClick={() => logCallMutation.mutate('Caixa postal')}
+                className="flex w-full items-center gap-2 rounded-lg border-2 border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+              >
+                <Voicemail className="h-4 w-4" />
+                Caixa postal
+              </button>
+            </div>
+            <button
+              onClick={() => setShowCallOutcome(false)}
+              className="mt-3 w-full text-center text-xs font-medium text-gray-500 hover:text-gray-700"
+            >
+              Não registrar
+            </button>
+          </div>
+        </div>
       )}
     </div>
   )

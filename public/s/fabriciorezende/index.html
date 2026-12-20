@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Da ideia ao produto</title>
-<meta name="claude:search" content="Landing page de vendas de um curso em português que ensina empresários a criar sites, sistemas, aplicativos e automações com IA, sem programar. Topo escuro com título, três benefícios e botão verde, ao lado de um celular com um pedido de sistema à IA. Seções claras com problema, para quem é, módulos, antes e depois, quem sou eu, três planos de preço, garantia, perguntas frequentes e um botão flutuante de WhatsApp.">
+<meta name="description" content="Curso para empresários criarem sites, sistemas, aplicativos e automações com IA, sem saber programar. Primeiro sistema no ar no primeiro dia, com garantia de 7 dias.">
+<link rel="canonical" href="https://fabriciorezende.com.br/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://fabriciorezende.com.br/">
+<meta property="og:title" content="Da ideia ao produto · Fabricio Rezende">
+<meta property="og:description" content="Crie sites, sistemas, aplicativos e automações com IA, sem saber programar. Primeiro sistema no ar no primeiro dia.">
+<meta name="theme-color" content="#08171a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308171a'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial,sans-serif' font-weight='800' font-size='28' fill='%232fd4c2'%3EFR%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -54,9 +62,6 @@ p{margin:0 0 1em}
 .pains{list-style:none;padding:0;margin:0;display:grid;gap:14px}
 .pains li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 
-/* vídeo */
-.video{aspect-ratio:16/9;max-width:880px;margin:32px auto 0;background:#0d2226;border-radius:20px;display:grid;place-items:center;color:#cfe4e2;text-align:center;padding:16px}
-.play{width:84px;height:84px;border-radius:50%;background:var(--go);display:grid;place-items:center;margin:0 auto 14px}
 
 /* para quem */
 .fit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:32px}
@@ -80,7 +85,6 @@ p{margin:0 0 1em}
 .vs li:last-child{border:0}
 .x{color:#e5484d;font-weight:800}.ok{color:#2fd4c2;font-weight:800}
 
-/* depoimentos */
 
 /* quem sou eu */
 .me-grid{max-width:880px}
@@ -365,7 +369,7 @@ const TRACK=["src","sck","utm_source","utm_medium","utm_campaign","utm_content",
 let current=null;
 
 document.querySelectorAll("a.buy").forEach(a=>a.addEventListener("click",ev=>{
-  if(typeof dlg.showModal!=="function") return; // navegador antigo: vai direto
+  if(!LEADS_URL||typeof dlg.showModal!=="function") return; // sem planilha ou navegador antigo: vai direto
   ev.preventDefault();
   current=a;
   document.getElementById("lead-plan").textContent=`${a.dataset.plan} · ${a.dataset.price}`;

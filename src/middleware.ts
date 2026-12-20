@@ -13,6 +13,53 @@ const STATIC_SITES: Record<string, string> = {
   'www.fabriciorezende.com.br': 'fabriciorezende',
 }
 
+// Domínio principal de cada site (o primeiro cadastrado), pra redirecionar
+// acessos por outros hosts e montar robots/sitemap.
+const STATIC_SITE_DOMAIN: Record<string, string> = {}
+for (const [domain, folder] of Object.entries(STATIC_SITES)) {
+  STATIC_SITE_DOMAIN[folder] ??= domain
+}
+
+function serveStaticSite(req: NextRequest, folder: string, hostname: string) {
+  const { pathname } = req.nextUrl
+  const domain = STATIC_SITE_DOMAIN[folder]
+  const prefix = `/s/${folder}/`
+
+  // www e outros apelidos → domínio principal
+  if (hostname !== domain) {
+    return NextResponse.redirect(`https://${domain}${pathname === '/' ? '/' : pathname}`, 308)
+  }
+
+  if (pathname === '/') return NextResponse.rewrite(new URL(`${prefix}index.html`, req.url))
+
+  // O próprio index acessado pelo caminho interno → endereço limpo
+  if (pathname === `${prefix}index.html` || pathname === prefix) {
+    return NextResponse.redirect(new URL('/', req.url), 308)
+  }
+
+  // Imagens e outros arquivos do próprio site
+  if (pathname.startsWith(prefix)) return NextResponse.next()
+
+  if (pathname === '/robots.txt') {
+    return new NextResponse(`User-agent: *\nAllow: /\nSitemap: https://${domain}/sitemap.xml\n`, {
+      headers: { 'content-type': 'text/plain; charset=utf-8' },
+    })
+  }
+
+  if (pathname === '/sitemap.xml') {
+    return new NextResponse(
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://${domain}/</loc></url></urlset>\n`,
+      { headers: { 'content-type': 'application/xml; charset=utf-8' } },
+    )
+  }
+
+  // Qualquer outro caminho (/login, /blog, telas do Sende...) não existe aqui.
+  return NextResponse.redirect(new URL('/', req.url), 307)
+}
+
+// Caminhos que o middleware tratava antes de rodar em todas as requisições.
+const LEGACY_PATHS = [/^\/$/, /^\/blog(\/|$)/, /^\/sitemap\.xml$/, /^\/BingSiteAuth\.xml$/]
+
 // Cache em memória do processo pra não bater no backend a cada requisição —
 // instâncias de Edge Middleware ficam "quentes" por um tempo entre
 // requisições, então isso já reduz bastante a chamada real. TTL curto
@@ -45,17 +92,28 @@ export async function middleware(req: NextRequest) {
   const isSfPintura = SF_PINTURA_HOSTS.includes(hostname)
   const { pathname } = req.nextUrl
 
+  // Domínio de site estático: isolado do Sende — só serve o próprio site.
+  const staticSite = STATIC_SITES[hostname]
+  if (staticSite) return serveStaticSite(req, staticSite, hostname)
+
+  // O site estático só é acessível pelo próprio domínio: /s/<pasta>/ em
+  // qualquer outro host (ex: sende.app.br/s/...) redireciona pra ele.
+  if (pathname.startsWith('/s/')) {
+    const domain = STATIC_SITE_DOMAIN[pathname.split('/')[2]]
+    return domain
+      ? NextResponse.redirect(`https://${domain}/`, 308)
+      : new NextResponse('Not found', { status: 404 })
+  }
+
+  // Daqui pra baixo, só os caminhos que o middleware tratava antes.
+  if (!LEGACY_PATHS.some((re) => re.test(pathname))) return NextResponse.next()
+
   // Arquivo de verificação do Bing: cada domínio tem o seu próprio, mas o Bing
   // sempre busca em "/BingSiteAuth.xml" — então o roteamento pro arquivo certo
   // precisa acontecer aqui, independente do host ser GlobalSix ou não.
   if (pathname === '/BingSiteAuth.xml') {
     const file = isGlobalSix ? '/bing-auth/globalsix.xml' : '/bing-auth/sende.xml'
     return NextResponse.rewrite(new URL(file, req.url))
-  }
-
-  const staticSite = STATIC_SITES[hostname]
-  if (staticSite && pathname === '/') {
-    return NextResponse.rewrite(new URL(`/s/${staticSite}/index.html`, req.url))
   }
 
   if (isSfPintura && pathname === '/') {
@@ -90,5 +148,8 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/', '/blog', '/blog/:path*', '/sitemap.xml', '/BingSiteAuth.xml'],
+  // Roda em tudo (menos assets internos do Next e API) porque domínios de site
+  // estático precisam ser isolados em qualquer caminho. Pros outros hosts, o
+  // custo é só a checagem do mapa — o resto segue LEGACY_PATHS como antes.
+  matcher: ['/((?!_next/static|_next/image|api/).*)'],
 }

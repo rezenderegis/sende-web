@@ -4,6 +4,15 @@ import type { NextRequest } from 'next/server'
 const GLOBALSIX_HOSTS = ['globalsix.com.br', 'www.globalsix.com.br']
 const SF_PINTURA_HOSTS = ['sfpinturaautomotivago.com.br', 'www.sfpinturaautomotivago.com.br']
 
+// Sites estáticos mantidos no próprio repositório — não dependem do banco.
+// Cada site é uma pasta em public/s/<pasta>/ com um index.html (imagens e
+// outros arquivos ficam na mesma pasta, referenciados como /s/<pasta>/foto.jpg).
+// Pra publicar um site novo: cria a pasta, adiciona os domínios aqui e faz deploy.
+const STATIC_SITES: Record<string, string> = {
+  'fabriciorezende.com.br': 'fabriciorezende',
+  'www.fabriciorezende.com.br': 'fabriciorezende',
+}
+
 // Cache em memória do processo pra não bater no backend a cada requisição —
 // instâncias de Edge Middleware ficam "quentes" por um tempo entre
 // requisições, então isso já reduz bastante a chamada real. TTL curto
@@ -42,6 +51,11 @@ export async function middleware(req: NextRequest) {
   if (pathname === '/BingSiteAuth.xml') {
     const file = isGlobalSix ? '/bing-auth/globalsix.xml' : '/bing-auth/sende.xml'
     return NextResponse.rewrite(new URL(file, req.url))
+  }
+
+  const staticSite = STATIC_SITES[hostname]
+  if (staticSite && pathname === '/') {
+    return NextResponse.rewrite(new URL(`/s/${staticSite}/index.html`, req.url))
   }
 
   if (isSfPintura && pathname === '/') {

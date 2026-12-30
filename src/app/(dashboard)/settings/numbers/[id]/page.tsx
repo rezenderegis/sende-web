@@ -86,6 +86,7 @@ export default function NumberConfigPage() {
   const { data: templates = [], isLoading: templatesLoading } = useQuery<WhatsappTemplate[]>({
     queryKey: ['whatsapp-templates', id],
     queryFn: () => api.get(`/whatsapp/numbers/${id}/templates`).then((r) => r.data),
+    enabled: num?.provider !== 'evolution',
   })
 
   const templateCounts = {
@@ -302,7 +303,19 @@ export default function NumberConfigPage() {
             </Button>
           </div>
 
-          {/* Templates */}
+          {/* Templates — só existem na API Oficial */}
+          {num?.provider === 'evolution' ? (
+            <div className="rounded-xl border bg-white p-5 space-y-1">
+              <h2 className="font-semibold text-teal-900 flex items-center gap-1.5">
+                <FileText className="h-4 w-4" />
+                Conectado por QR Code
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Números por QR Code não usam templates nem janela de 24h: dá para mandar texto livre a qualquer momento.
+                As opções dos fluxos chegam ao cliente numeradas (1, 2, 3…).
+              </p>
+            </div>
+          ) : (
           <Link
             href={`/settings/numbers/${id}/templates`}
             className="block rounded-xl border bg-white p-5 space-y-3 hover:border-teal-300 transition-colors"
@@ -340,6 +353,7 @@ export default function NumberConfigPage() {
               <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </Link>
+          )}
         </div>
       </div>
     </div>

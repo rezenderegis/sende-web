@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Search, MessageSquare, Plus, X, UserCircle, ChevronDown, Zap, Clock, MessageCircleWarning, LayoutList, Kanban } from 'lucide-react'
 import api from '@/lib/api'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -14,6 +15,7 @@ import { toast } from '@/hooks/use-toast'
 import { timeAgo, formatPhone, cn } from '@/lib/utils'
 import type { Conversation, Department, WhatsappNumber, WhatsappTemplate, Tag, User, KanbanColumn, Deal } from '@/types'
 import KanbanBoard from '@/components/conversations/kanban-board'
+import { useWhatsappNumbers } from '@/hooks/use-whatsapp-numbers'
 
 type WindowFilter = 'all' | 'open' | 'closing' | 'closed'
 
@@ -64,6 +66,12 @@ export default function ConversationsPage() {
 }
 
 function ConversationsPageInner() {
+  // Números por QR Code não têm janela de 24h: tratados como janela aberta.
+  const { isQrNumber } = useWhatsappNumbers()
+  const windowOf = (c: { lastInboundAt: string | null; whatsappNumberId?: string | null }) =>
+    isQrNumber(c.whatsappNumberId) ? ('open' as const) : getWindowStatus(c.lastInboundAt)
+  const windowLabelOf = (c: { lastInboundAt: string | null; whatsappNumberId?: string | null }) =>
+    isQrNumber(c.whatsappNumberId) ? 'QR Code' : getWindowLabel(c.lastInboundAt)
   const router = useRouter()
   const searchParams = useSearchParams()
   const qc = useQueryClient()
@@ -216,11 +224,15 @@ function ConversationsPageInner() {
     queryFn: () => api.get('/whatsapp/numbers').then((r) => r.data),
   })
 
+  // Número por QR Code inicia conversa com texto livre (não tem template).
+  const newIsQr = isQrNumber(form.whatsappNumberId)
+  const [newText, setNewText] = useState('')
+
   const { data: templates = [] } = useQuery<WhatsappTemplate[]>({
     queryKey: ['whatsapp-templates', form.whatsappNumberId],
     queryFn: () =>
       api.get(`/whatsapp/numbers/${form.whatsappNumberId}/templates`).then((r) => r.data),
-    enabled: !!form.whatsappNumberId,
+    enabled: !!form.whatsappNumberId && !newIsQr,
   })
 
   const approvedTemplates = templates.filter((t) => t.status === 'APPROVED')
@@ -228,19 +240,25 @@ function ConversationsPageInner() {
 
   const sendMutation = useMutation({
     mutationFn: () =>
-      api.post('/whatsapp/messages/send', {
-        whatsappNumberId: form.whatsappNumberId,
-        to: form.to,
-        type: 'template',
-        templateName: form.templateName,
-        templateLanguage: form.templateLanguage,
-        ...(templateVars.length > 0 ? { templateVariables: templateVars } : {}),
-      }),
+      api.post(
+        '/whatsapp/messages/send',
+        newIsQr
+          ? { whatsappNumberId: form.whatsappNumberId, to: form.to, type: 'text', message: newText.trim() }
+          : {
+              whatsappNumberId: form.whatsappNumberId,
+              to: form.to,
+              type: 'template',
+              templateName: form.templateName,
+              templateLanguage: form.templateLanguage,
+              ...(templateVars.length > 0 ? { templateVariables: templateVars } : {}),
+            },
+      ),
     onSuccess: () => {
       toast({ title: 'Mensagem enviada!', description: 'A conversa aparecerá em instantes.', variant: 'success' })
       setShowNew(false)
       setForm({ whatsappNumberId: '', to: '', templateName: '', templateLanguage: '' })
       setTemplateVars([])
+      setNewText('')
       setTimeout(() => qc.invalidateQueries({ queryKey: ['conversations'] }), 2000)
     },
     onError: (err: any) => {
@@ -259,7 +277,7 @@ function ConversationsPageInner() {
 
   let conversations = data?.data?.filter((c) => {
     if (windowFilter !== 'all') {
-      const ws = getWindowStatus(c.lastInboundAt)
+      const ws = windowOf(c)
       if (windowFilter === 'open' && ws === 'closed') return false
       if (windowFilter === 'closing' && ws !== 'closing') return false
       if (windowFilter === 'closed' && ws !== 'closed') return false
@@ -289,7 +307,7 @@ function ConversationsPageInner() {
     if (activeUserId && deal.conversation?.assignedUserId !== activeUserId) return false
     if (windowFilter !== 'all') {
       if (!deal.conversation) return false
-      const ws = getWindowStatus(deal.conversation.lastInboundAt)
+      const ws = windowOf(deal.conversation)
       if (windowFilter === 'open' && ws === 'closed') return false
       if (windowFilter === 'closing' && ws !== 'closing') return false
       if (windowFilter === 'closed' && ws !== 'closed') return false
@@ -589,8 +607,16 @@ function ConversationsPageInner() {
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <Label className="text-xs">Template</Label>
-              {!form.whatsappNumberId ? (
+              <Label className="text-xs">{newIsQr ? 'Mensagem' : 'Template'}</Label>
+              {newIsQr ? (
+                <Textarea
+                  className="bg-white"
+                  rows={3}
+                  placeholder="Escreva a primeira mensagem"
+                  value={newText}
+                  onChange={(e) => setNewText(e.target.value)}
+                />
+              ) : !form.whatsappNumberId ? (
                 <p className="text-xs text-muted-foreground py-1">Selecione um número primeiro</p>
               ) : approvedTemplates.length === 0 ? (
                 <p className="text-xs text-muted-foreground py-1">
@@ -660,9 +686,12 @@ function ConversationsPageInner() {
             <Button
               size="sm"
               onClick={() => sendMutation.mutate()}
-              disabled={!form.whatsappNumberId || !form.to || !form.templateName || sendMutation.isPending || templateVars.some((v) => !v.trim())}
+              disabled={
+                !form.whatsappNumberId || !form.to || sendMutation.isPending ||
+                (newIsQr ? !newText.trim() : !form.templateName || templateVars.some((v) => !v.trim()))
+              }
             >
-              {sendMutation.isPending ? 'Enviando...' : 'Enviar template e iniciar conversa'}
+              {sendMutation.isPending ? 'Enviando...' : newIsQr ? 'Enviar e iniciar conversa' : 'Enviar template e iniciar conversa'}
             </Button>
             <Button
               size="sm"
@@ -707,8 +736,8 @@ function ConversationsPageInner() {
           </div>
         )}
         {conversations.map((conv, i) => {
-          const ws = getWindowStatus(conv.lastInboundAt)
-          const wLabel = getWindowLabel(conv.lastInboundAt)
+          const ws = windowOf(conv)
+          const wLabel = windowLabelOf(conv)
           const isNext = conv.id === nextId
           const next = conversations[i + 1] ?? null
 

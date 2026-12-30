@@ -461,7 +461,11 @@ function NewBroadcastContent() {
             <Label>Número de envio</Label>
             <Select
               value={form.whatsappNumberId}
-              onValueChange={(v) => setForm((f) => ({ ...f, whatsappNumberId: v }))}
+              onValueChange={(v) => {
+                // Número por QR Code não tem template: força texto livre.
+                const qr = numbers.some((n) => n.id === v && n.provider === 'evolution')
+                setForm((f) => ({ ...f, whatsappNumberId: v, ...(qr ? { type: 'text' as const } : {}) }))
+              }}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Selecione o número" />
@@ -469,7 +473,7 @@ function NewBroadcastContent() {
               <SelectContent>
                 {numbers.map((n) => (
                   <SelectItem key={n.id} value={n.id}>
-                    {n.displayName} ({n.phoneNumber})
+                    {n.displayName} ({n.phoneNumber ?? 'QR Code'}){n.provider === 'evolution' ? ' · QR Code' : ''}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -479,7 +483,9 @@ function NewBroadcastContent() {
           <div className="space-y-2">
             <Label>Tipo de mensagem</Label>
             <div className="flex gap-2">
-              {(['text', 'template'] as const).map((t) => (
+              {(['text', 'template'] as const)
+                .filter((t) => t === 'text' || !numbers.some((n) => n.id === form.whatsappNumberId && n.provider === 'evolution'))
+                .map((t) => (
                 <button
                   key={t}
                   onClick={() => setForm((f) => ({ ...f, type: t }))}
@@ -494,6 +500,12 @@ function NewBroadcastContent() {
                 </button>
               ))}
             </div>
+            {numbers.some((n) => n.id === form.whatsappNumberId && n.provider === 'evolution') && (
+              <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                Número por QR Code: as mensagens saem com intervalo de 8 a 20 segundos e há limite diário de
+                campanhas, para reduzir o risco de bloqueio. Prefira enviar para quem já conversa com você.
+              </p>
+            )}
           </div>
 
           {form.type === 'text' ? (

@@ -13,6 +13,7 @@ import { MyGoalTodayCard } from '@/components/goals/my-goal-today-card'
 import { TeamGoalProgressCard } from '@/components/goals/team-goal-progress-card'
 import { AllTeamsGoalOverview } from '@/components/goals/all-teams-goal-overview'
 import type { Conversation, Contact, WhatsappNumber, User, FollowOn, UsageSummary, GoalProgressResponse } from '@/types'
+import { useWhatsappNumbers } from '@/hooks/use-whatsapp-numbers'
 
 function centsToReais(cents: number): string {
   return (cents / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -130,6 +131,12 @@ function StatCard({ title, value, icon: Icon, description }: {
 }
 
 export default function DashboardPage() {
+  // Números por QR Code não têm janela de 24h: tratados como janela aberta.
+  const { isQrNumber } = useWhatsappNumbers()
+  const windowOf = (c: { lastInboundAt: string | null; whatsappNumberId?: string | null }) =>
+    isQrNumber(c.whatsappNumberId) ? ('open' as const) : getWindowStatus(c.lastInboundAt)
+  const windowLabelOf = (c: { lastInboundAt: string | null; whatsappNumberId?: string | null }) =>
+    isQrNumber(c.whatsappNumberId) ? 'QR Code' : getWindowLabel(c.lastInboundAt)
   const { user } = useAuthStore()
   const isManager = user?.role === 'owner' || user?.role === 'admin'
   const [filterUserId, setFilterUserId] = useState<string | null>(null)
@@ -172,7 +179,7 @@ export default function DashboardPage() {
 
   const expiringConversations = (conversations?.data ?? [])
     .filter((c) => {
-      if (getWindowStatus(c.lastInboundAt) === 'open') return false
+      if (windowOf(c) === 'open') return false
       if (filterUserId && c.assignedUserId !== filterUserId) return false
       return true
     })
@@ -254,7 +261,7 @@ export default function DashboardPage() {
                   <p className="px-4 py-6 text-center text-sm text-muted-foreground">Nenhuma conversa expirando</p>
                 ) : (
                   expiringConversations.map((conv) => {
-                    const ws = getWindowStatus(conv.lastInboundAt)
+                    const ws = windowOf(conv)
                     return (
                       <Link
                         key={conv.id}
@@ -276,7 +283,7 @@ export default function DashboardPage() {
                           ws === 'closed' && 'bg-gray-100 text-gray-400',
                         )}>
                           <Clock className="h-3 w-3" />
-                          {getWindowLabel(conv.lastInboundAt)}
+                          {windowLabelOf(conv)}
                         </span>
                       </Link>
                     )

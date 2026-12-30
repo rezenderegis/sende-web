@@ -5,6 +5,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { Clock, Zap, MessageCircleOff, AlertTriangle, Briefcase } from 'lucide-react'
 import { cn, formatPhone, timeAgo } from '@/lib/utils'
 import type { Deal } from '@/types'
+import { useWhatsappNumbers } from '@/hooks/use-whatsapp-numbers'
 
 const STALE_DAYS = 7
 
@@ -48,8 +49,11 @@ export default function KanbanCard({ deal, onOpen }: Props) {
 
   const contact = deal.contact
   const conv = deal.conversation
-  const ws = conv ? getWindowStatus(conv.lastInboundAt) : null
-  const wLabel = conv ? getWindowLabel(conv.lastInboundAt) : null
+  // Número por QR Code não tem janela de 24h.
+  const { isQrNumber } = useWhatsappNumbers()
+  const qr = isQrNumber(conv?.whatsappNumberId)
+  const ws = conv ? (qr ? 'open' : getWindowStatus(conv.lastInboundAt)) : null
+  const wLabel = conv ? (qr ? 'QR Code' : getWindowLabel(conv.lastInboundAt)) : null
   const stale = daysStale(deal.kanbanColumnChangedAt)
 
   return (

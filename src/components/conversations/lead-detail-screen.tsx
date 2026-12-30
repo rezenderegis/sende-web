@@ -180,16 +180,28 @@ export default function LeadDetailScreen({ deal, onBack }: Props) {
   const approvedTemplates = templates.filter((t) => t.status === 'APPROVED')
   const selectedTpl = approvedTemplates.find((t) => `${t.name}|${t.language}` === foTemplateKey) ?? null
 
+  // Número por QR Code inicia conversa com texto livre (não tem template).
+  const convIsQr = numbers.some((n) => n.id === convNumberId && n.provider === 'evolution')
+  const [convText, setConvText] = useState('')
+
   const { data: convTemplates = [] } = useQuery<WhatsappTemplate[]>({
     queryKey: ['whatsapp-templates', convNumberId],
     queryFn: () => api.get(`/whatsapp/numbers/${convNumberId}/templates`).then((r) => r.data),
-    enabled: !!convNumberId,
+    enabled: !!convNumberId && !convIsQr,
   })
   const convApprovedTemplates = convTemplates.filter((t) => t.status === 'APPROVED')
   const convSelectedTpl = convApprovedTemplates.find((t) => `${t.name}|${t.language}` === convTemplateKey) ?? null
 
   const startConversationMutation = useMutation({
     mutationFn: () => {
+      if (convIsQr) {
+        return api.post('/whatsapp/messages/send', {
+          whatsappNumberId: convNumberId,
+          to: contact.phone,
+          type: 'text',
+          message: convText.trim(),
+        })
+      }
       const [templateName, templateLanguage] = convTemplateKey.split('|')
       return api.post('/whatsapp/messages/send', {
         whatsappNumberId: convNumberId,
@@ -214,9 +226,13 @@ export default function LeadDetailScreen({ deal, onBack }: Props) {
           dealId: deal.id,
           type: 'message',
           scheduledAt: new Date().toISOString(),
-          templateName,
-          templateLanguage,
-          ...(convTemplateVars.length > 0 ? { templateVariables: convTemplateVars } : {}),
+          ...(convIsQr
+            ? { message: convText.trim() }
+            : {
+                templateName,
+                templateLanguage,
+                ...(convTemplateVars.length > 0 ? { templateVariables: convTemplateVars } : {}),
+              }),
         })
         await api.patch(`/follow-ons/${foRes.data.id}/complete`)
         invalidateFollowOns()
@@ -523,7 +539,16 @@ export default function LeadDetailScreen({ deal, onBack }: Props) {
                       ))}
                     </SelectContent>
                   </Select>
-                  {convNumberId && (
+                  {convNumberId && convIsQr && (
+                    <textarea
+                      rows={3}
+                      placeholder="Escreva a primeira mensagem"
+                      value={convText}
+                      onChange={(e) => setConvText(e.target.value)}
+                      className="w-full rounded-md border bg-white px-3 py-2 text-sm outline-none focus:ring-1 focus:ring-teal-500"
+                    />
+                  )}
+                  {convNumberId && !convIsQr && (
                     <Select value={convTemplateKey} onValueChange={(v) => {
                       setConvTemplateKey(v)
                       const tpl = convApprovedTemplates.find((t) => `${t.name}|${t.language}` === v)
@@ -560,7 +585,7 @@ export default function LeadDetailScreen({ deal, onBack }: Props) {
                     <Button
                       size="sm"
                       className="flex-1"
-                      disabled={!convNumberId || !convTemplateKey || startConversationMutation.isPending}
+                      disabled={!convNumberId || (convIsQr ? !convText.trim() : !convTemplateKey) || startConversationMutation.isPending}
                       onClick={() => startConversationMutation.mutate()}
                     >
                       {startConversationMutation.isPending ? 'Enviando...' : 'Enviar e iniciar'}

@@ -47,12 +47,20 @@ export interface User {
   updatedAt: string
 }
 
+export type WhatsappProvider = 'meta' | 'evolution'
+export type WhatsappConnectionStatus = 'qr' | 'connected' | 'disconnected'
+
 export interface WhatsappNumber {
   id: string
   companyId: string
-  phoneNumberId: string
-  wabaId: string
-  phoneNumber: string
+  /** 'meta' = API Oficial; 'evolution' = conectado por QR Code. */
+  provider?: WhatsappProvider
+  /** Só para QR Code: 'qr' (aguardando leitura), 'connected' ou 'disconnected'. */
+  connectionStatus?: WhatsappConnectionStatus | null
+  phoneNumberId: string | null
+  wabaId: string | null
+  /** No QR Code fica vazio até o celular conectar. */
+  phoneNumber: string | null
   displayName: string
   isActive: boolean
   webhookVerifyToken: string

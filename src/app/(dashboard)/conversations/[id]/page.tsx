@@ -14,6 +14,7 @@ import { TagSelector } from '@/components/tags/tag-selector'
 import { toast } from '@/hooks/use-toast'
 import { formatTime, formatPhone, cn } from '@/lib/utils'
 import { useAuthStore } from '@/store/auth.store'
+import { useWhatsappNumbers } from '@/hooks/use-whatsapp-numbers'
 import type { ActivityType, Conversation, ConversationEvent, Department, FollowOn, FollowOnType, Message, User, SavedMessage, WhatsappTemplate } from '@/types'
 
 function renderContent(content: string, contactName?: string): string {
@@ -406,11 +407,15 @@ export default function ConversationPage() {
     queryFn: () => api.get('/saved-messages').then((r) => r.data),
   })
 
+  // Número por QR Code: sem janela de 24h nem template — texto livre sempre.
+  const { isQrNumber } = useWhatsappNumbers()
+  const isQr = isQrNumber(conversation?.whatsappNumberId)
+
   const { data: templates = [] } = useQuery<WhatsappTemplate[]>({
     queryKey: ['whatsapp-templates', conversation?.whatsappNumberId],
     queryFn: () =>
       api.get(`/whatsapp/numbers/${conversation!.whatsappNumberId}/templates`).then((r) => r.data),
-    enabled: !!conversation?.whatsappNumberId,
+    enabled: !!conversation?.whatsappNumberId && !isQr,
   })
   const approvedTemplates = templates.filter((t) => t.status === 'APPROVED')
   const selectedTpl = approvedTemplates.find((t) => `${t.name}|${t.language}` === selectedTemplateKey) ?? null
@@ -584,12 +589,12 @@ export default function ConversationPage() {
     createFollowOnMutation.mutate(dto)
   }
 
-  const windowStatus = getWindowStatus(conversation?.lastInboundAt ?? null)
+  const windowStatus = isQr ? 'open' : getWindowStatus(conversation?.lastInboundAt ?? null)
   const windowLabel = getWindowTimeLeft(conversation?.lastInboundAt ?? null)
 
   // For follow-on modal: determine if scheduledAt is beyond 24h from now
   const foScheduledDate = foScheduledAt ? new Date(foScheduledAt) : null
-  const foIsBeyond24h = foScheduledDate ? foScheduledDate.getTime() - Date.now() > 24 * 3600000 : false
+  const foIsBeyond24h = !isQr && (foScheduledDate ? foScheduledDate.getTime() - Date.now() > 24 * 3600000 : false)
   const foSelectedTpl = approvedTemplates.find((t) => `${t.name}|${t.language}` === foTemplateKey) ?? null
 
   const foIsValid = (() => {
@@ -983,6 +988,12 @@ export default function ConversationPage() {
       </div>
 
       <div className="border-t bg-white p-4 space-y-3">
+        {isQr ? (
+          <div className="flex items-center gap-1.5 text-xs rounded-md px-3 py-1.5 bg-gray-50 text-gray-500">
+            <Clock className="h-3.5 w-3.5 shrink-0" />
+            Conectado por QR Code · sem janela de 24h
+          </div>
+        ) : (
         <div className={cn(
           'flex items-center gap-1.5 text-xs rounded-md px-3 py-1.5',
           windowStatus === 'open' && 'bg-gray-50 text-gray-500',
@@ -994,6 +1005,7 @@ export default function ConversationPage() {
             ? 'Janela de 24h expirada — use um template para retomar a conversa'
             : `Janela aberta · ${windowLabel}`}
         </div>
+        )}
 
         {windowStatus === 'closed' ? (
           <div className="space-y-2">

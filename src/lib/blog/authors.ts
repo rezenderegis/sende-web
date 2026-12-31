@@ -11,7 +11,7 @@ export type Author = {
 export const authors: Record<string, Author> = {
   fabricio: {
     name: "Fabricio Rezende",
-    role: "Criador do Sende",
+    role: "Especialista em tecnologia e IA",
     bio: "Mais de 20 anos em tecnologia, do mercado bancário ao varejo. Sócio da GlobalSix e criador do Sende, plataforma de atendimento e automação com IA.",
     avatar: "",
     linkedin: "",

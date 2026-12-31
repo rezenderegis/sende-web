@@ -55,7 +55,7 @@ function Hero() {
             href="#cta"
             className="inline-flex items-center gap-2 rounded-pill bg-coral px-7 py-3.5 text-sm font-bold text-white shadow-md transition-colors hover:bg-coral-hover"
           >
-            COMEÇAR TESTE DE 7 DIAS
+            TIRAR DÚVIDAS
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
@@ -370,7 +370,7 @@ const plans = [
     period: "/mês",
     desc: "Para organizar o atendimento e começar a usar IA, sem processo de implantação.",
     seats: "1 atendente incluso · adicionais R$ 90/mês",
-    cta: "Testar 7 dias grátis",
+    cta: "Falar com a gente",
     ctaHref: "#cta",
     highlight: false,
     features: [
@@ -387,7 +387,7 @@ const plans = [
     period: "/mês",
     desc: "Para quem precisa integrar o Sende aos próprios sistemas e dividir o time por área.",
     seats: "2 atendentes inclusos · adicionais R$ 90/mês",
-    cta: "Testar 7 dias grátis",
+    cta: "Falar com a gente",
     ctaHref: "#cta",
     highlight: true,
     features: [
@@ -508,8 +508,7 @@ function PlanTiers() {
       </div>
 
       <p className="mt-6 text-center text-xs text-ink-faint">
-        Teste de 7 dias sem cartão nos planos Starter e Pro — créditos de
-        consumo à parte. Sem fidelidade, cancele quando quiser.
+        Créditos de consumo à parte. Sem fidelidade, cancele quando quiser.
       </p>
     </div>
   );
@@ -756,12 +755,11 @@ function CtaFinal() {
         <div className="text-center">
           <MessageCircleMore className="mx-auto mb-4 h-10 w-10 text-teal-500" />
           <h2 className="text-3xl font-bold tracking-tight text-teal-900 md:text-4xl">
-            Comece seu teste de 7 dias
+            Ficou com alguma dúvida?
           </h2>
           <p className="mt-4 text-base text-ink-soft">
-            Preencha o formulário e nossa equipe conecta seu número e configura o
-            primeiro agente de IA com você — em até 1 dia útil. Os 7 dias começam
-            a contar quando seu número estiver no ar.
+            Fale com a gente pelo WhatsApp ou deixe seu contato. A gente explica
+            como o Sende funciona no seu negócio e te ajuda a escolher o plano.
           </p>
         </div>
         <TrialForm />

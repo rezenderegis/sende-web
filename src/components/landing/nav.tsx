@@ -46,7 +46,7 @@ export default function LandingNav() {
             href="#cta"
             className="rounded-pill bg-coral px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-coral-hover"
           >
-            TESTE GRÁTIS
+            TIRAR DÚVIDAS
           </Link>
         </div>
 

@@ -14,7 +14,7 @@ const GAD_CONVERSION_LABEL = process.env.NEXT_PUBLIC_GOOGLE_ADS_CONVERSION_LABEL
 const GAD_WA_CONVERSION_LABEL = process.env.NEXT_PUBLIC_GOOGLE_ADS_WA_CONVERSION_LABEL
 
 const WA_NUMBER = '5561993796669'
-const WA_MESSAGE = encodeURIComponent('Olá! Quero conhecer o Sende e fazer o teste gratuito.')
+const WA_MESSAGE = encodeURIComponent('Olá! Quero tirar umas dúvidas sobre o Sende.')
 
 function fireConversion(label: string | undefined) {
   if (typeof window === 'undefined' || !window.gtag || !GAD_ID || !label) return
@@ -65,7 +65,7 @@ export default function TrialForm() {
         </div>
         <h3 className="text-xl font-bold text-teal-900">Recebemos seu contato!</h3>
         <p className="max-w-sm text-sm text-gray-500">
-          Nossa equipe vai entrar em contato em até 1 dia útil para configurar seu teste gratuito.
+          Nossa equipe vai entrar em contato em até 1 dia útil para tirar suas dúvidas.
         </p>
         <WhatsAppButton label="Falar agora pelo WhatsApp" />
       </div>
@@ -143,7 +143,7 @@ export default function TrialForm() {
         disabled={loading}
         className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-pill bg-coral px-8 py-3.5 text-sm font-bold text-white shadow-md transition-colors hover:bg-coral-hover disabled:opacity-60"
       >
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'TESTE GRÁTIS POR 7 DIAS'}
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'QUERO QUE ENTREM EM CONTATO'}
       </button>
 
       {/* Divisor */}
@@ -156,7 +156,7 @@ export default function TrialForm() {
       <WhatsAppButton label="Falar pelo WhatsApp agora" />
 
       <p className="text-center text-xs text-gray-400">
-        Sem cartão de crédito · Configuração em 1 dia útil · Cancele quando quiser
+        Resposta em até 1 dia útil · Sem compromisso
       </p>
     </form>
   )

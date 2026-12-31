@@ -68,7 +68,7 @@ export default function NumberConfigPage() {
   }, [num, id])
 
   const updateMutation = useMutation({
-    mutationFn: (data: { systemPrompt?: string | null; promptSourceId?: string | null; botHistoryLimit?: number; enabledToolNames?: string[] | null; enabledFlowNames?: string[] | null; defaultDepartmentId?: string | null }) =>
+    mutationFn: (data: { botEnabled?: boolean; systemPrompt?: string | null; promptSourceId?: string | null; botHistoryLimit?: number; enabledToolNames?: string[] | null; enabledFlowNames?: string[] | null; defaultDepartmentId?: string | null }) =>
       api.patch(`/whatsapp/numbers/${id}`, data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['whatsapp-numbers'] })
@@ -141,6 +141,28 @@ export default function NumberConfigPage() {
 
         {/* Prompt — ocupa todo o espaço vertical disponível */}
         <div className="flex flex-1 flex-col gap-3 min-w-0 min-h-[320px] lg:min-h-0">
+          <div className="shrink-0 flex items-center justify-between gap-4 rounded-lg border bg-white px-4 py-3">
+            <div>
+              <p className="text-sm font-semibold">Resposta automática do robô</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {num.botEnabled === false
+                  ? 'Desligada: as mensagens chegam nas conversas e só a equipe responde.'
+                  : 'Ligada: o robô responde sozinho (IA, fluxos e agendamento).'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={num.botEnabled !== false}
+              aria-label="Resposta automática do robô"
+              disabled={updateMutation.isPending}
+              onClick={() => updateMutation.mutate({ botEnabled: num.botEnabled === false })}
+              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${num.botEnabled === false ? 'bg-gray-300' : 'bg-teal-600'}`}
+            >
+              <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${num.botEnabled === false ? 'translate-x-0.5' : 'translate-x-[22px]'}`} />
+            </button>
+          </div>
+
           <div>
             <Label className="text-sm font-semibold">Instruções do bot</Label>
             <p className="text-xs text-muted-foreground mt-1">

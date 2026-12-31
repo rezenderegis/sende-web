@@ -64,6 +64,7 @@ export interface WhatsappNumber {
   displayName: string
   isActive: boolean
   webhookVerifyToken: string
+  botEnabled?: boolean
   systemPrompt: string | null
   promptSourceId?: string | null
   botHistoryLimit: number

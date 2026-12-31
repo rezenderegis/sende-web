@@ -1,0 +1,64 @@
+---
+title: "O fornecedor de tecnologia sumiu: como retomar o controle do seu sistema"
+description: "A empresa que fez seu sistema ou seu site parou de responder. Veja o que verificar primeiro, como recuperar domínio, código e acessos, e como evitar ficar refém de novo."
+date: 2026-12-18
+author: fabricio
+category: Segurança
+tags: ["Segurança", "Gestão de Projetos", "Consultoria"]
+---
+
+Acontece mais do que parece. O sistema, o site ou o aplicativo da empresa foi feito por um freelancer ou por uma agência pequena. Funcionou bem por um tempo. Um dia, aparece um problema, você manda mensagem e ninguém responde. Uma semana depois, continua sem resposta.
+
+Nessa hora, a pergunta que importa é uma só: **o que está no nome da sua empresa e o que está no nome de quem sumiu?** A resposta define se o problema é chato ou grave.
+
+## Primeiro passo: faça o inventário
+
+Antes de tentar resolver qualquer coisa técnica, liste tudo o que o seu sistema usa e descubra quem é o dono de cada item:
+
+- **Domínio** (o endereço do site): quem é o titular e quando vence. No Brasil, a consulta de domínios `.br` é pública no Registro.br.
+- **Hospedagem e servidores**: em que conta estão e quem paga a fatura.
+- **Código-fonte**: onde está guardado e quem tem acesso.
+- **Banco de dados**: onde fica e se existe cópia de segurança recente.
+- **Contas de serviços**: e-mail, WhatsApp, meios de pagamento, emissor de nota, lojas de aplicativos.
+- **Senhas e chaves de acesso**: quem tem e onde estão anotadas.
+
+Esse levantamento, por si só, já mostra o tamanho do problema.
+
+## Se o domínio não está no seu nome
+
+O domínio é o item mais urgente, porque, se ele vencer e não for renovado, o site sai do ar e o endereço pode até ser registrado por outra pessoa.
+
+- **Veja a data de vencimento** e anote.
+- **Se estiver no nome do fornecedor**, tente a transferência de titularidade com ele enquanto ainda há contato.
+- **Se o fornecedor não responder**, procure o registrador do domínio com documentos que comprovem que a marca e o uso são da sua empresa, como contrato, notas fiscais e o próprio site em funcionamento. Cada registrador tem um processo, e é bom começar cedo.
+
+## Se o código não está com você
+
+Sem o código-fonte, ninguém consegue corrigir ou evoluir o sistema, só refazer.
+
+- **Procure o contrato.** Muitos contratos de desenvolvimento dizem que o código pertence ao cliente. Se o seu diz isso, você tem base para exigir a entrega.
+- **Verifique se o código está numa conta da empresa**, como um repositório no GitHub ou similar, ou na conta pessoal do desenvolvedor.
+- **Se o sistema está rodando num servidor seu**, um profissional pode, em muitos casos, recuperar pelo menos parte do que está lá.
+
+## Garanta os dados antes de qualquer coisa
+
+O sistema pode ser refeito. Os dados dos seus clientes, pedidos e histórico, muitas vezes não. Se você tem acesso ao banco de dados ou ao painel do sistema, **faça uma cópia de segurança agora**, antes de qualquer tentativa de mudança. Veja [o plano de backup que ninguém pede até precisar](/blog/backup-e-recuperacao-de-desastres-o-plano-que-ninguem-pede).
+
+## Troque as senhas que puder
+
+Se o fornecedor tinha acesso a contas da empresa, como e-mail, hospedagem, redes sociais ou meios de pagamento, troque as senhas e revogue os acessos dele assim que tiver controle. Não é desconfiança, é higiene básica. Explicamos isso em [senhas, acessos e permissões](/blog/senhas-acessos-e-permissoes-seguranca-basica).
+
+## Como não ficar refém de novo
+
+Depois de resolver, vale mudar a forma de contratar. Algumas regras que evitam esse problema:
+
+1. **Tudo no nome da empresa**: domínio, hospedagem, contas de serviço, lojas de aplicativo. O fornecedor recebe acesso, não a propriedade.
+2. **Código num repositório da empresa**, com o fornecedor como colaborador.
+3. **Contrato dizendo de quem é o código** e o que precisa ser entregue no fim do projeto.
+4. **Documentação mínima**: o que o sistema faz, onde ele roda e como colocá-lo no ar de novo. Veja [a documentação que todo sistema deveria ter](/blog/a-documentacao-que-todo-sistema-deveria-ter).
+5. **Senhas guardadas num gerenciador da empresa**, não no celular de alguém.
+6. **Mais de uma pessoa sabendo como as coisas funcionam**, mesmo que só no nível básico.
+
+Nenhuma dessas regras é técnica. São decisões de gestão, e custam muito pouco quando são tomadas no começo do projeto. Na hora de escolher quem vai construir o próximo sistema, use essa lista nas conversas. Temos mais perguntas em [o que perguntar antes de contratar uma empresa de desenvolvimento](/blog/o-que-perguntar-antes-de-contratar-uma-empresa-de-desenvolvimento).
+
+<CTA />

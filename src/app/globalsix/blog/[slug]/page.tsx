@@ -67,7 +67,7 @@ export default async function GlobalSixPostPage({ params }: Props) {
     mainEntityOfPage: url,
     image: post.cover ?? absoluteUrl("/og/globalsix-blog.png"),
     keywords: post.tags.join(", "),
-    author: { "@type": "Person", name: author.name, jobTitle: author.role, url: author.linkedin || undefined },
+    author: { "@type": "Person", name: author.name, jobTitle: author.role, url: author.site || author.linkedin || undefined },
     publisher: { "@type": "Organization", name: blogConfig.siteName, url: blogConfig.siteUrl },
     inLanguage: "pt-BR",
   };
@@ -141,6 +141,11 @@ export default async function GlobalSixPostPage({ params }: Props) {
               <strong className="gsb-author__name">{author.name}</strong>
               <span className="gsb-author__role">{author.role}</span>
               <p>{author.bio}</p>
+              {author.site && (
+                <a href={author.site} target="_blank" rel="noopener" className="gsb-link">
+                  {author.site.replace(/^https?:\/\//, "")} →
+                </a>
+              )}
               {author.linkedin && (
                 <a href={author.linkedin} target="_blank" rel="noopener noreferrer" className="gsb-link">
                   LinkedIn →

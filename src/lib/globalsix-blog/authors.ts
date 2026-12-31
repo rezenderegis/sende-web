@@ -5,6 +5,7 @@ export type Author = {
   bio: string;
   avatar?: string;
   linkedin?: string;
+  site?: string; // site pessoal, aparece na caixa do autor
 };
 
 export const authors: Record<string, Author> = {
@@ -14,6 +15,7 @@ export const authors: Record<string, Author> = {
     bio: "Mais de 20 anos em tecnologia, liderando projetos de sistemas sob medida, automação e inteligência artificial para empresas e o setor público.",
     avatar: "",
     linkedin: "",
+    site: "https://fabriciorezende.com.br",
   },
   equipe: {
     name: "Equipe GlobalSix",

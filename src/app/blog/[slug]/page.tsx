@@ -67,7 +67,7 @@ export default async function PostPage({ params }: Props) {
     mainEntityOfPage: url,
     image: post.cover ?? absoluteUrl("/og/sende-blog.png"),
     keywords: post.tags.join(", "),
-    author: { "@type": "Person", name: author.name, jobTitle: author.role, url: author.linkedin || undefined },
+    author: { "@type": "Person", name: author.name, jobTitle: author.role, url: author.site || author.linkedin || undefined },
     publisher: { "@type": "Organization", name: blogConfig.siteName, url: blogConfig.siteUrl },
     inLanguage: "pt-BR",
   };
@@ -141,6 +141,11 @@ export default async function PostPage({ params }: Props) {
               <strong className="sb-author__name">{author.name}</strong>
               <span className="sb-author__role">{author.role}</span>
               <p>{author.bio}</p>
+              {author.site && (
+                <a href={author.site} target="_blank" rel="noopener" className="sb-link">
+                  {author.site.replace(/^https?:\/\//, "")} →
+                </a>
+              )}
               {author.linkedin && (
                 <a href={author.linkedin} target="_blank" rel="noopener noreferrer" className="sb-link">
                   LinkedIn →

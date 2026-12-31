@@ -5,6 +5,7 @@ export type Author = {
   bio: string;
   avatar?: string; // URL ou caminho em /public. Se vazio, mostra as iniciais.
   linkedin?: string;
+  site?: string; // site pessoal, aparece na caixa do autor
 };
 
 export const authors: Record<string, Author> = {
@@ -14,6 +15,7 @@ export const authors: Record<string, Author> = {
     bio: "Mais de 20 anos em tecnologia e governança de TI no setor público e financeiro. Lidera produtos digitais bancários e fundou a Sende para levar a API oficial do WhatsApp a empresas e órgãos públicos.",
     avatar: "",
     linkedin: "",
+    site: "https://fabriciorezende.com.br",
   },
   equipe: {
     name: "Equipe Sende",

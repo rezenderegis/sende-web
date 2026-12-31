@@ -1,3 +1,5 @@
+import { autorFabricio } from "@/lib/autor-fabricio";
+
 // Autores do blog. Use a chave no campo `author` do post (ex.: author: fabricio).
 export type Author = {
   name: string;
@@ -10,12 +12,12 @@ export type Author = {
 
 export const authors: Record<string, Author> = {
   fabricio: {
-    name: "Fabricio Rezende",
-    role: "Sócio da GlobalSix",
-    bio: "Mais de 20 anos em tecnologia, do mercado bancário ao varejo. Sócio da GlobalSix e criador do Sende, plataforma de atendimento e automação com IA.",
-    avatar: "",
-    linkedin: "",
-    site: "https://fabriciorezende.com.br",
+    name: autorFabricio.nome,
+    role: autorFabricio.cargoNoBlogGlobalSix,
+    bio: autorFabricio.descricao,
+    avatar: autorFabricio.foto,
+    linkedin: autorFabricio.linkedin,
+    site: autorFabricio.site,
   },
   equipe: {
     name: "Equipe GlobalSix",

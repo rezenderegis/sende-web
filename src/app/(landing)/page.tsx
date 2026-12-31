@@ -366,7 +366,7 @@ function HowItWorks() {
 const plans = [
   {
     name: "Starter",
-    price: "R$ 298",
+    price: "R$ 290",
     period: "/mês",
     desc: "Para organizar o atendimento e começar a usar IA, sem processo de implantação.",
     seats: "1 atendente incluso · adicionais R$ 90/mês",

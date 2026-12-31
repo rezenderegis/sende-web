@@ -27,7 +27,7 @@ function serveStaticSite(req: NextRequest, folder: string, hostname: string) {
 
   // www e outros apelidos → domínio principal
   if (hostname !== domain) {
-    return NextResponse.redirect(`https://${domain}${pathname === '/' ? '/' : pathname}`, 308)
+    return NextResponse.redirect(`https://${domain}${pathname}${req.nextUrl.search}`, 308)
   }
 
   if (pathname === '/') return NextResponse.rewrite(new URL(`${prefix}index.html`, req.url))

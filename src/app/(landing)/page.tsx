@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { notFound } from "next/navigation";
 import TrialForm from "@/components/landing/trial-form";
+import PlanCheckoutButton from "@/components/landing/plan-checkout-button";
 import { isLandingPageActive } from "@/lib/landing-pages";
 
 /* ─── Hero ──────────────────────────────────────────────── */
@@ -370,8 +371,9 @@ const plans = [
     period: "/mês",
     desc: "Para organizar o atendimento e começar a usar IA, sem processo de implantação.",
     seats: "1 atendente incluso · adicionais R$ 90/mês",
-    cta: "Falar com a gente",
-    ctaHref: "#cta",
+    cta: "Assinar agora",
+    ctaHref: "https://pay.kiwify.com.br/MGlUE1d",
+    checkout: true,
     highlight: false,
     features: [
       "1 número de WhatsApp",
@@ -387,8 +389,9 @@ const plans = [
     period: "/mês",
     desc: "Para quem precisa integrar o Sende aos próprios sistemas e dividir o time por área.",
     seats: "2 atendentes inclusos · adicionais R$ 90/mês",
-    cta: "Falar com a gente",
-    ctaHref: "#cta",
+    cta: "Assinar agora",
+    ctaHref: "https://pay.kiwify.com.br/UdU4JM4",
+    checkout: true,
     highlight: true,
     features: [
       "Tudo do Starter",
@@ -404,8 +407,9 @@ const plans = [
     period: "/mês",
     desc: "Para equipes maiores, com mais de um número e acompanhamento gerencial.",
     seats: "Até 15 atendentes",
-    cta: "Falar com vendas",
-    ctaHref: "#cta",
+    cta: "Assinar agora",
+    ctaHref: "https://pay.kiwify.com.br/XYpZ6uK",
+    checkout: true,
     highlight: false,
     features: [
       "Tudo do Pro",
@@ -493,16 +497,20 @@ function PlanTiers() {
               ))}
             </ul>
 
-            <Link
-              href={plan.ctaHref}
-              className={`block w-full rounded-pill py-3 text-center text-sm font-semibold transition-colors ${
+            {(() => {
+              const ctaClass = `block w-full rounded-pill py-3 text-center text-sm font-semibold transition-colors ${
                 plan.highlight
                   ? "bg-coral text-white hover:bg-coral-hover"
                   : "border border-teal-600 text-teal-700 hover:bg-teal-50"
-              }`}
-            >
-              {plan.cta}
-            </Link>
+              }`;
+              return plan.checkout ? (
+                <PlanCheckoutButton plan={plan.name} price={plan.price} href={plan.ctaHref} label={plan.cta} className={ctaClass} />
+              ) : (
+                <Link href={plan.ctaHref} className={ctaClass}>
+                  {plan.cta}
+                </Link>
+              );
+            })()}
           </div>
         ))}
       </div>

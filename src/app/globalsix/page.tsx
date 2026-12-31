@@ -23,10 +23,36 @@ import GlobalSixLeadForm from '@/components/globalsix/lead-form'
 import { notFound } from 'next/navigation'
 import { isLandingPageActive } from '@/lib/landing-pages'
 
+const GS_URL = 'https://www.globalsix.com.br'
+const GS_TITLE = 'GlobalSix Technology — Sistemas, IA e o Sende'
+const GS_DESCRIPTION =
+  'GlobalSix é uma empresa de tecnologia especializada em sistemas sob medida, inteligência artificial e consultoria em projetos. Conheça também o Sende, nosso CRM conversacional para WhatsApp.'
+
+const globalsixJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'GlobalSix Technology',
+  url: GS_URL,
+  logo: `${GS_URL}/brand/globalsix-logo-full.png`,
+  description: GS_DESCRIPTION,
+  brand: { '@type': 'Brand', name: 'Sende', url: 'https://sende.app.br' },
+}
+
 export const metadata: Metadata = {
-  title: 'GlobalSix Technology — Sistemas, IA e o Sende',
-  description:
-    'GlobalSix é uma empresa de tecnologia especializada em sistemas sob medida, inteligência artificial e consultoria em projetos. Conheça também o Sende, nosso CRM conversacional para WhatsApp.',
+  metadataBase: new URL(GS_URL),
+  title: GS_TITLE,
+  description: GS_DESCRIPTION,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    url: GS_URL,
+    siteName: 'GlobalSix Technology',
+    locale: 'pt_BR',
+    title: GS_TITLE,
+    description: GS_DESCRIPTION,
+    images: [{ url: '/og/globalsix.png', width: 1200, height: 630, alt: GS_TITLE }],
+  },
+  twitter: { card: 'summary_large_image', title: GS_TITLE, description: GS_DESCRIPTION, images: ['/og/globalsix.png'] },
   verification: {
     other: {
       'msvalidate.01': '26A4610878C073C6344B5E972B548DCD',
@@ -361,6 +387,7 @@ export default async function GlobalSixPage() {
 
   return (
     <div className="min-h-screen bg-[#F5F4F2] text-black">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(globalsixJsonLd) }} />
       <GlobalSixNav />
       <Hero />
       <Services />

@@ -14,7 +14,13 @@ export const metadata: Metadata = {
     canonical: absoluteUrl("/blog"),
     types: { "application/rss+xml": absoluteUrl("/blog/feed.xml") },
   },
-  openGraph: { type: "website", locale: blogConfig.locale, siteName: blogConfig.siteName },
+  openGraph: {
+    type: "website",
+    locale: blogConfig.locale,
+    siteName: blogConfig.siteName,
+    images: [{ url: "/og/globalsix-blog.png", width: 1200, height: 630 }],
+  },
+  twitter: { card: "summary_large_image", images: ["/og/globalsix-blog.png"] },
 };
 
 export default function GlobalSixBlogLayout({ children }: { children: React.ReactNode }) {

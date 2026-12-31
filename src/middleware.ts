@@ -92,6 +92,15 @@ export async function middleware(req: NextRequest) {
   const isSfPintura = SF_PINTURA_HOSTS.includes(hostname)
   const { pathname } = req.nextUrl
 
+  // www.sende.app.br → sende.app.br (um endereço só para o Google, sem conteúdo duplicado)
+  if (hostname === 'www.sende.app.br') {
+    const url = req.nextUrl.clone()
+    url.host = 'sende.app.br'
+    url.port = ''
+    url.protocol = 'https'
+    return NextResponse.redirect(url, 308)
+  }
+
   // Domínio de site estático: isolado do Sende — só serve o próprio site.
   const staticSite = STATIC_SITES[hostname]
   if (staticSite) return serveStaticSite(req, staticSite, hostname)

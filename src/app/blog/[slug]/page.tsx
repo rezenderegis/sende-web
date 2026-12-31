@@ -42,9 +42,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       modifiedTime: post.updated ?? post.date,
       authors: [author.name],
       tags: post.tags,
-      images: post.cover ? [{ url: post.cover }] : undefined,
+      images: [{ url: post.cover ?? absoluteUrl("/og/sende-blog.png") }],
     },
-    twitter: { card: "summary_large_image", title: post.title, description: post.description },
+    twitter: { card: "summary_large_image", title: post.title, description: post.description, images: [post.cover ?? absoluteUrl("/og/sende-blog.png")] },
   };
 }
 
@@ -65,7 +65,7 @@ export default async function PostPage({ params }: Props) {
     datePublished: post.date,
     dateModified: post.updated ?? post.date,
     mainEntityOfPage: url,
-    image: post.cover,
+    image: post.cover ?? absoluteUrl("/og/sende-blog.png"),
     keywords: post.tags.join(", "),
     author: { "@type": "Person", name: author.name, jobTitle: author.role, url: author.linkedin || undefined },
     publisher: { "@type": "Organization", name: blogConfig.siteName, url: blogConfig.siteUrl },

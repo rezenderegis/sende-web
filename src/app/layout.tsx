@@ -23,8 +23,9 @@ const sora = Sora({
 })
 
 export const metadata: Metadata = {
-  title: 'Sende — CRM Conversacional para WhatsApp',
-  description: 'Gerencie conversas, broadcasts e automações de WhatsApp em um único lugar.',
+  title: 'Sende: atendimento e vendas no WhatsApp com IA',
+  description:
+    'Plataforma de atendimento pela API oficial do WhatsApp: vários atendentes no mesmo número, agente de IA, campanhas e automações em um só lugar.',
   verification: {
     google: '3YcmUPfJEUMjK7zmJRGjfYrWtzXU8BgSPJ3CDp8mjn0',
     other: {

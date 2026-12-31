@@ -1,6 +1,14 @@
 import type { MetadataRoute } from 'next'
+import { headers } from 'next/headers'
 
+const SITEMAPS: Record<string, string> = {
+  'globalsix.com.br': 'https://www.globalsix.com.br/sitemap.xml',
+  'www.globalsix.com.br': 'https://www.globalsix.com.br/sitemap.xml',
+}
+
+// Cada domínio lista só o próprio sitemap (o Sende e a GlobalSix saem do mesmo projeto).
 export default function robots(): MetadataRoute.Robots {
+  const host = headers().get('host')?.split(':')[0] ?? ''
   return {
     rules: {
       userAgent: '*',
@@ -24,6 +32,6 @@ export default function robots(): MetadataRoute.Robots {
         '/register',
       ],
     },
-    sitemap: ['https://sende.app.br/sitemap.xml', 'https://www.globalsix.com.br/sitemap.xml'],
+    sitemap: SITEMAPS[host] ?? 'https://sende.app.br/sitemap.xml',
   }
 }

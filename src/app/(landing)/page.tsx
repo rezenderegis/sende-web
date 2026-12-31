@@ -19,6 +19,58 @@ import { notFound } from "next/navigation";
 import TrialForm from "@/components/landing/trial-form";
 import PlanCheckoutButton from "@/components/landing/plan-checkout-button";
 import { isLandingPageActive } from "@/lib/landing-pages";
+import type { Metadata } from "next";
+
+const SENDE_URL = "https://sende.app.br";
+const SENDE_TITLE = "Sende: atendimento e vendas no WhatsApp com IA";
+const SENDE_DESCRIPTION =
+  "Plataforma de atendimento pela API oficial do WhatsApp: vários atendentes no mesmo número, agente de IA, campanhas e automações em um só lugar.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SENDE_URL),
+  title: SENDE_TITLE,
+  description: SENDE_DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: SENDE_URL,
+    siteName: "Sende",
+    locale: "pt_BR",
+    title: SENDE_TITLE,
+    description: SENDE_DESCRIPTION,
+    images: [{ url: "/og/sende.png", width: 1200, height: 630, alt: SENDE_TITLE }],
+  },
+  twitter: { card: "summary_large_image", title: SENDE_TITLE, description: SENDE_DESCRIPTION, images: ["/og/sende.png"] },
+};
+
+// Planos com preço mensal, para o Google entender o produto e os valores
+const sendeJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SENDE_URL}/#org`,
+      name: "Sende",
+      url: SENDE_URL,
+      logo: `${SENDE_URL}/brand/sende-512.png`,
+      parentOrganization: { "@type": "Organization", name: "GlobalSix Technology", url: "https://www.globalsix.com.br" },
+    },
+    {
+      "@type": "SoftwareApplication",
+      name: "Sende",
+      url: SENDE_URL,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Web, iOS, Android",
+      description: SENDE_DESCRIPTION,
+      publisher: { "@id": `${SENDE_URL}/#org` },
+      offers: [
+        { name: "Starter", price: "298" },
+        { name: "Pro", price: "598" },
+        { name: "Business", price: "1690" },
+      ].map((o) => ({ "@type": "Offer", name: o.name, price: o.price, priceCurrency: "BRL", url: `${SENDE_URL}/#planos` })),
+    },
+  ],
+};
 
 /* ─── Hero ──────────────────────────────────────────────── */
 function Hero() {
@@ -782,6 +834,7 @@ export default async function LandingPage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(sendeJsonLd) }} />
       <Hero />
       <SocialProof />
       <Features />

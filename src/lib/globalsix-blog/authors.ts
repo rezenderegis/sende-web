@@ -12,7 +12,7 @@ export const authors: Record<string, Author> = {
   fabricio: {
     name: "Fabricio Rezende",
     role: "Fundador da GlobalSix",
-    bio: "Mais de 20 anos em tecnologia, liderando projetos de sistemas sob medida, automação e inteligência artificial para empresas e o setor público.",
+    bio: "Mais de 20 anos em tecnologia, do mercado bancário ao varejo, com experiência como diretor no setor bancário. Fundou a GlobalSix e criou o Sende, plataforma de atendimento e automação de WhatsApp com IA.",
     avatar: "",
     linkedin: "",
     site: "https://fabriciorezende.com.br",

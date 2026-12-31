@@ -12,7 +12,7 @@ export const authors: Record<string, Author> = {
   fabricio: {
     name: "Fabricio Rezende",
     role: "Fundador da Sende",
-    bio: "Mais de 20 anos em tecnologia e governança de TI no setor público e financeiro. Lidera produtos digitais bancários e fundou a Sende para levar a API oficial do WhatsApp a empresas e órgãos públicos.",
+    bio: "Mais de 20 anos em tecnologia, do mercado bancário ao varejo, com experiência como diretor no setor bancário. Fundou o Sende, plataforma de atendimento e automação de WhatsApp com IA, para ajudar empresas a atender e vender melhor.",
     avatar: "",
     linkedin: "",
     site: "https://fabriciorezende.com.br",

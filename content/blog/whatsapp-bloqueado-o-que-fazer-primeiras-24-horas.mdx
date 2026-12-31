@@ -1,0 +1,85 @@
+---
+title: "WhatsApp bloqueado: o que fazer nas primeiras 24 horas"
+description: "Seu número foi bloqueado. Veja como pedir a revisão à Meta, o que muda se você usava uma ferramenta não oficial e por que, liberando ou não, o jeito de usar o canal precisa mudar."
+date: 2026-10-21
+author: fabricio
+category: Compliance
+tags: ["Número banido", "Compliance", "API oficial"]
+---
+
+Quando o WhatsApp da empresa é bloqueado, a primeira reação é quase sempre a mesma: desespero, porque é por ali que o cliente fala com você, e em seguida uma corrida para arrumar outro chip e continuar mandando mensagem como se nada tivesse acontecido.
+
+Esse segundo passo é o erro. Antes de pensar em número novo, vale entender **por que** o bloqueio aconteceu. É isso que decide se você recupera o número e, principalmente, se ele vai ser bloqueado de novo.
+
+## Primeiro: entenda que tipo de bloqueio é
+
+Na prática, o bloqueio aparece de duas formas:
+
+- **Bloqueio temporário.** O aplicativo avisa que a conta foi suspensa por um período, muitas vezes com uma contagem regressiva. Costuma acontecer quando o WhatsApp detecta uso de aplicativo ou ferramenta não oficial, ou um volume fora do normal de mensagens.
+- **Banimento.** O aplicativo informa que o número não pode mais usar o WhatsApp e oferece a opção de pedir uma revisão.
+
+Se você usa a **API oficial**, o caminho é outro: em vez de bloquear o aplicativo, a Meta costuma restringir a conta ou o número dentro do Gerenciador do WhatsApp, e o aviso aparece na área de qualidade da conta.
+
+## Peça a revisão à Meta
+
+Em qualquer um dos casos, você pode contestar. Se acredita que o bloqueio foi um engano, ou se quer uma segunda chance, peça a revisão:
+
+- **No aplicativo (WhatsApp ou WhatsApp Business):** na tela que avisa o bloqueio aparece a opção de **solicitar uma análise**. Explique de forma curta e honesta como você usa o número, quem são seus contatos e que vai se adequar às regras.
+- **Na API oficial:** a contestação é feita pela área de qualidade da conta, no Gerenciador do WhatsApp, onde aparece o motivo da restrição e a opção de pedir revisão.
+
+Os nomes das opções mudam de tempos em tempos, mas o caminho é esse. Não abra vários pedidos seguidos e não tente reativar o mesmo número em outro aparelho enquanto a análise não sai.
+
+<Callout type="warn" title="Contestar não é garantia">
+A Meta pode liberar o número, e pode não liberar. Conte com os dois cenários e não deixe o seu atendimento depender só dessa resposta.
+</Callout>
+
+## Se o bloqueio veio do uso de ferramenta não oficial
+
+Aqui é onde eu vejo a maioria das empresas errar.
+
+Muita ferramenta de disparo funciona conectando o seu WhatsApp por QR Code, como se fosse o WhatsApp Web, e mandando mensagens em volume por trás. Isso não é a API oficial. Para a Meta, é uso fora das regras, e o bloqueio é a consequência esperada, cedo ou tarde.
+
+Se foi esse o motivo, pode contestar, sim. Mas, **liberando ou não, você precisa repensar a forma de usar o canal.** Se a Meta bloqueou, muito provavelmente foi porque o WhatsApp estava sendo usado de um jeito que ela não aceita. Trocar o chip e continuar fazendo a mesma coisa só adia o próximo bloqueio, e cada número perdido leva junto o histórico e os contatos que já salvaram o seu número.
+
+## Precisa mesmo disparar em massa? Então regularize
+
+Tem empresa que realmente precisa mandar mensagem para muita gente: aviso de cobrança, lembrete de consulta, campanha para a base de clientes. Isso é legítimo. O problema não é o volume, é **o caminho**.
+
+Para esse tipo de uso, o caminho certo é a [API oficial do WhatsApp](/blog/api-oficial-whatsapp-vs-whatsapp-business):
+
+- **As mensagens que iniciam conversa são templates aprovados pela Meta.** Dá um pouco mais de trabalho no começo, mas é o que mantém o número em pé. Veja [como escrever templates que a Meta aprova](/blog/templates-whatsapp-aprovados-meta).
+- **Você só manda para quem aceitou receber.** O opt-in protege o número e evita problema com a LGPD. Explicamos isso em [LGPD e WhatsApp](/blog/lgpd-whatsapp-campanhas-opt-in).
+- **O volume cresce aos poucos.** A conta começa com um limite diário e vai liberando mais conforme a qualidade se mantém. Entenda [como funciona esse limite](/blog/limite-mensagens-dia-whatsapp-como-funciona).
+- **A qualidade fica visível.** Você acompanha se os clientes estão bloqueando ou denunciando suas mensagens e corrige antes de virar restrição.
+
+Se a Meta liberar o número antigo, aproveite para fazer essa mudança já. Se não liberar, comece o número novo do jeito certo, em vez de repetir o que levou ao bloqueio. Antes de levar um número para a API oficial, vale ler [os cuidados na migração](/blog/migrar-numero-api-oficial-whatsapp-cuidados).
+
+## Os hábitos que mais levam ao bloqueio
+
+Pelo que eu vejo no dia a dia, dois hábitos respondem pela maior parte dos bloqueios:
+
+1. **Disparar mensagem em massa por ferramenta não oficial.** É o motivo número um. O WhatsApp identifica o padrão de envio automático em volume num número comum e bloqueia, às vezes em poucos dias.
+2. **Mandar mensagem que a pessoa não quer receber.** Toda vez que alguém recebe uma mensagem inconveniente, ela pode tocar em "bloquear" ou "denunciar" o seu número. Algumas denúncias já pesam. Muitas em pouco tempo derrubam qualquer número, oficial ou não.
+
+E alguns hábitos que pioram esses dois:
+
+- **Usar lista comprada ou contatos que nunca falaram com você.** Quem não te conhece denuncia muito mais.
+- **Número novo que já começa disparando.** Um número sem histórico mandando centenas de mensagens no primeiro dia é exatamente o padrão que o WhatsApp procura.
+- **Mandar sempre a mesma mensagem, sem pausa, para todo mundo.** Além de parecer robô, aumenta a chance de bloqueio.
+- **Não dar opção de sair.** Se a pessoa não tem como dizer "não quero mais receber", a saída que sobra é denunciar. Veja [como implementar o descadastro](/blog/opt-out-whatsapp-como-implementar-descadastro).
+
+Repare que o segundo hábito vale até para quem usa a API oficial. Estar no canal certo protege contra o bloqueio por ferramenta, mas não contra o cliente incomodado.
+
+## O checklist das primeiras 24 horas
+
+1. **Pare os disparos** de qualquer ferramenta ligada ao número.
+2. **Identifique o motivo provável**: ferramenta não oficial, volume alto de uma vez, lista comprada, muitas denúncias.
+3. **Peça a revisão uma vez só**, com uma explicação curta e honesta.
+4. **Avise seus clientes por outro canal** (e-mail, Instagram, site) de como falar com você enquanto isso.
+5. **Decida como vai usar o WhatsApp daqui pra frente**, com o número antigo ou com um novo.
+
+O quinto item é o mais importante. Bloqueio quase nunca é azar: é um sinal de que o canal estava sendo usado de um jeito que não se sustenta. Quem trata o WhatsApp com regularidade, dentro das regras, dificilmente passa por isso de novo. Quem continua no improviso, mais cedo ou mais tarde, perde outro número.
+
+Se quiser entender o que mais costuma levar ao bloqueio e como se prevenir, leia também [as causas mais comuns de número banido](/blog/numero-banido-whatsapp-como-evitar).
+
+<CTA />

@@ -901,6 +901,46 @@ export interface PlatformSettings {
   costPerAuthenticationMessageCents: number
   defaultDailySpendLimitCents: number | null
   defaultMonthlySpendLimitCents: number | null
+  kiwifyLateGraceDays: number
+  trialOpen: boolean
+  trialDays: number
+  updatedAt: string
+}
+
+export interface KiwifyProduct {
+  productId: string
+  name: string | null
+  modules: string[]
+  createdAt: string
+}
+
+export interface KiwifyEvent {
+  id: string
+  eventKey: string
+  eventType: string | null
+  orderId: string | null
+  orderStatus: string | null
+  subscriptionId: string | null
+  email: string | null
+  customerName: string | null
+  productId: string | null
+  productName: string | null
+  result: string
+  payload: Record<string, unknown>
+  processedAt: string | null
+  createdAt: string
+}
+
+export interface AccessGrant {
+  id: string
+  email: string
+  productKey: string
+  source: 'kiwify' | 'coupon' | 'trial' | 'manual'
+  modules: string[]
+  status: 'active' | 'late' | 'revoked'
+  companyId: string | null
+  lateSince: string | null
+  note: string | null
   updatedAt: string
 }
 

@@ -1843,14 +1843,24 @@ export default function MyPagePage() {
                     <div className="mt-1">{domainStatusBadge(site.domainStatus)}</div>
                   )}
                   {site.domain ? (
-                    <a
-                      href={`https://${site.domain}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-0.5 flex items-center gap-1 text-xs text-teal-600 hover:underline"
-                    >
-                      {site.domain} <ExternalLink className="h-3 w-3" />
-                    </a>
+                    <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
+                      <a
+                        href={`https://${site.domain}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-center gap-1 text-teal-600 hover:underline"
+                      >
+                        {site.domain} <ExternalLink className="h-3 w-3" />
+                      </a>
+                      <a
+                        href={`/sites/${site.slug}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="flex items-center gap-1 text-gray-500 hover:underline"
+                      >
+                        sende.app.br/sites/{site.slug} <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
                   ) : (
                     <a
                       href={`/sites/${site.slug}`}

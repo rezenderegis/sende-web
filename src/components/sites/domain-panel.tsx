@@ -137,6 +137,12 @@ export function DomainPanel({ site }: { site: Site }) {
             </a>
             {domainStatusBadge(info.status)}
           </div>
+          <p className="-mt-2 mb-4 text-xs text-gray-500">
+            O endereço provisório continua funcionando:{' '}
+            <a href={`/sites/${site.slug}`} target="_blank" rel="noreferrer" className="text-teal-600 hover:underline">
+              sende.app.br/sites/{site.slug}
+            </a>
+          </p>
 
           {info.status === 'active' || info.status === 'manual' ? (
             <p className="flex items-center gap-1.5 text-sm text-teal-800">

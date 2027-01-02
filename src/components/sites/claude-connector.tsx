@@ -116,7 +116,7 @@ export function ClaudeConnectCard() {
             </div>
           </div>
           <ol className="list-decimal space-y-1 pl-5">
-            <li>No Claude, abra <b>Configurações → Conectores</b> e clique em <b>Adicionar conector personalizado</b>.</li>
+            <li>No Claude, abra <b>Plugins → Conectores</b> e clique em <b>Adicionar conector personalizado</b>.</li>
             <li>Dê o nome <b>Sende</b> e cole o endereço acima.</li>
             <li>Clique em <b>Conectar</b>, entre com a sua conta do Sende e clique em <b>Autorizar</b>.</li>
             <li>

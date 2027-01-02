@@ -17,6 +17,7 @@ export default function robots(): MetadataRoute.Robots {
         '/api/',
         '/oauth/',
         '/my-page',
+        '/modelos',
         '/admin',
         '/admin/',
         '/dashboard',

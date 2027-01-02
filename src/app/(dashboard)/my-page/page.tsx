@@ -21,6 +21,7 @@ import {
   SiteTabs,
   type SiteTab,
 } from '@/components/sites/claude-connector'
+import { DomainPanel, domainStatusBadge } from '@/components/sites/domain-panel'
 
 const TEMPLATES: { key: string; label: string; category: string | null; html: string }[] = [
   {
@@ -1394,9 +1395,10 @@ function SiteForm({
 }: {
   initial?: { name: string; slug: string; content: string }
   onCancel: () => void
-  onSubmit: (data: { name: string; slug: string; content: string }) => void
+  onSubmit: (data: { name: string; slug: string; content: string; domain?: string }) => void
   isPending: boolean
 }) {
+  const [domain, setDomain] = useState('')
   const [name, setName] = useState(initial?.name ?? '')
   const [slug, setSlug] = useState(initial?.slug ?? '')
   const [slugTouched, setSlugTouched] = useState(!!initial)
@@ -1563,6 +1565,15 @@ function SiteForm({
             placeholder="loja-da-maria"
           />
         </div>
+        {!initial && (
+          <div className="md:col-span-2">
+            <Label>Domínio próprio (opcional)</Label>
+            <Input value={domain} onChange={(e) => setDomain(e.target.value)} placeholder="minhaempresa.com.br — se ainda não tiver, deixe vazio" />
+            <p className="mt-1 text-xs text-muted-foreground">
+              Depois de salvar, mostramos os registros para criar no Registro.br. Dá para ligar depois também, na aba Domínio.
+            </p>
+          </div>
+        )}
       </div>
 
       <div className="mt-5 rounded-xl border-2 border-violet-200 bg-gradient-to-br from-violet-50 to-indigo-50 p-5 shadow-sm">
@@ -1646,7 +1657,7 @@ function SiteForm({
         <Button
           className="bg-teal-600 text-white hover:bg-teal-700"
           disabled={!name.trim() || !slug.trim() || isPending}
-          onClick={() => onSubmit({ name, slug, content })}
+          onClick={() => onSubmit({ name, slug, content, domain: domain.trim() || undefined })}
         >
           {isPending ? 'Salvando...' : 'Salvar'}
         </Button>
@@ -1675,11 +1686,29 @@ export default function MyPagePage() {
   })
 
   const createMutation = useMutation({
-    mutationFn: (data: { name: string; slug: string; content: string }) => api.post('/sites-mine', data),
-    onSuccess: () => {
+    mutationFn: async ({ domain, ...data }: { name: string; slug: string; content: string; domain?: string }) => {
+      const res = await api.post('/sites-mine', data)
+      let domainError: string | null = null
+      if (domain) {
+        try {
+          await api.put(`/sites-mine/${res.data.id}/domain`, { domain })
+        } catch (err: any) {
+          const m = err?.response?.data?.message
+          domainError = (Array.isArray(m) ? m.join('; ') : m) || 'Não deu para ligar o domínio'
+        }
+      }
+      return { site: res.data as Site, withDomain: !!domain, domainError }
+    },
+    onSuccess: ({ site, withDomain, domainError }) => {
       qc.invalidateQueries({ queryKey: ['my-sites'] })
       setShowCreate(false)
-      toast({ title: 'Página criada', variant: 'success' })
+      if (domainError) toast({ title: `Página criada, mas o domínio não foi ligado: ${domainError}`, variant: 'destructive' })
+      else toast({ title: 'Página criada', variant: 'success' })
+      if (withDomain) {
+        // Já abre a aba Domínio com os registros de DNS para criar.
+        setTab('domain')
+        setEditingId(site.id)
+      }
     },
     onError: (err: any) => toast({ title: err?.response?.data?.message || 'Erro ao criar página', variant: 'destructive' }),
   })
@@ -1725,7 +1754,7 @@ export default function MyPagePage() {
           <p className="text-sm text-muted-foreground">
             {isEditing
               ? 'Edite o conteúdo com calma — nada é publicado até você clicar em Salvar.'
-              : 'Crie e edite o conteúdo da sua página — o domínio é configurado pela nossa equipe depois que você cria.'}
+              : 'Crie e edite suas páginas e o blog de cada uma — e ligue o seu domínio na aba Domínio.'}
           </p>
         </div>
         {!isEditing && (
@@ -1771,6 +1800,7 @@ export default function MyPagePage() {
           )}
           {tab === 'blog' && <SitePosts site={editingSite} />}
           {tab === 'history' && <SiteHistory site={editingSite} />}
+          {tab === 'domain' && <DomainPanel site={editingSite} />}
           {tab !== 'page' && (
             <div className="mt-4 flex justify-end">
               <Button variant="outline" onClick={() => setEditingId(null)}>
@@ -1789,8 +1819,8 @@ export default function MyPagePage() {
             <Globe className="mx-auto mb-3 h-8 w-8 text-gray-300" />
             <p className="text-sm font-medium text-gray-700">Você ainda não tem nenhuma página criada</p>
             <p className="mx-auto mt-1.5 max-w-sm text-xs text-muted-foreground">
-              Clique em "Nova página", cole o HTML (ou comece de um modelo pronto) e salve. Depois de criar, fale com a
-              gente pra configurarmos o domínio próprio da sua página — até lá, ela fica salva mas sem endereço público.
+              Clique em "Nova página", comece de um modelo, com IA ou colando o HTML, e salve. A página já fica no ar num
+              endereço provisório — e, se você tiver um domínio, é só ligar na aba Domínio.
             </p>
           </div>
         ) : (
@@ -1809,6 +1839,9 @@ export default function MyPagePage() {
                       </span>
                     )}
                   </div>
+                  {site.domain && site.domainManaged && site.domainStatus !== 'active' && (
+                    <div className="mt-1">{domainStatusBadge(site.domainStatus)}</div>
+                  )}
                   {site.domain ? (
                     <a
                       href={`https://${site.domain}`}

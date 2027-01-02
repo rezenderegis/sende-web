@@ -32,6 +32,8 @@ export interface Site {
   draftUpdatedAt?: string | null
   previewToken?: string | null
   contentUpdatedAt?: string
+  domainStatus?: 'pending_dns' | 'pending_verification' | 'active' | 'error' | null
+  domainManaged?: boolean
   createdAt: string
   updatedAt: string
 }

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, Check, Copy, ExternalLink, History, Newspaper, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react'
+import { Bot, Check, Copy, ExternalLink, Globe, History, Newspaper, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react'
 import api from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -509,16 +509,17 @@ export function SitePosts({ site }: { site: Site }) {
   )
 }
 
-export type SiteTab = 'page' | 'blog' | 'history'
+export type SiteTab = 'page' | 'blog' | 'history' | 'domain'
 
 export function SiteTabs({ tab, onChange }: { tab: SiteTab; onChange: (t: SiteTab) => void }) {
   const items: { key: SiteTab; label: string; icon: typeof Pencil }[] = [
     { key: 'page', label: 'Página', icon: Pencil },
     { key: 'blog', label: 'Blog', icon: Newspaper },
     { key: 'history', label: 'Histórico', icon: History },
+    { key: 'domain', label: 'Domínio', icon: Globe },
   ]
   return (
-    <div className="mb-4 flex gap-2">
+    <div className="mb-4 flex flex-wrap gap-2">
       {items.map(({ key, label, icon: Icon }) => (
         <button
           key={key}

@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/hooks/use-toast'
 import { cn } from '@/lib/utils'
 import type { ClaudeConnection, Site, SitePost, SiteVersion } from '@/types'
+import { BlogSettingsPanel } from './blog-settings'
 
 export const MCP_URL = `${process.env.NEXT_PUBLIC_API_URL}/mcp`
 
@@ -466,11 +467,12 @@ export function SitePosts({ site }: { site: Site }) {
           <Plus className="mr-1 h-4 w-4" /> Novo post
         </Button>
       </div>
+      <BlogSettingsPanel site={site} />
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Carregando...</p>
       ) : posts.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nenhum post ainda. Crie aqui ou peça no Claude: &quot;No Sende, escreve um post no blog da página {site.name} sobre…&quot;
+          Nenhum post ainda. Crie aqui ou peça no Claude: &quot;No Sende, quero começar o blog da página {site.name}&quot; — ele sugere temas e escreve no seu estilo.
         </p>
       ) : (
         <ul className="divide-y">

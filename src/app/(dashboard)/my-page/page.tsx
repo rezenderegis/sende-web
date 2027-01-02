@@ -1858,7 +1858,7 @@ export default function MyPagePage() {
                         rel="noreferrer"
                         className="flex items-center gap-1 text-gray-500 hover:underline"
                       >
-                        sende.app.br/sites/{site.slug} <ExternalLink className="h-3 w-3" />
+                        Provisório: sende.app.br/sites/{site.slug} <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
                   ) : (
@@ -1868,7 +1868,7 @@ export default function MyPagePage() {
                       rel="noreferrer"
                       className="mt-0.5 flex items-center gap-1 text-xs text-amber-600 hover:underline"
                     >
-                      Link temporário de preview (sem domínio ainda) <ExternalLink className="h-3 w-3" />
+                      Provisório: sende.app.br/sites/{site.slug} (sem domínio ainda) <ExternalLink className="h-3 w-3" />
                     </a>
                   )}
                 </div>

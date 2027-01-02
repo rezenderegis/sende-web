@@ -15,6 +15,8 @@ export default function robots(): MetadataRoute.Robots {
       allow: '/',
       disallow: [
         '/api/',
+        '/oauth/',
+        '/my-page',
         '/admin',
         '/admin/',
         '/dashboard',

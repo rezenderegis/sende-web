@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { isSendeHost } from '@/lib/sites/hosts'
 import type { NextRequest } from 'next/server'
 
 const GLOBALSIX_HOSTS = ['globalsix.com.br', 'www.globalsix.com.br']
@@ -146,10 +147,12 @@ export async function middleware(req: NextRequest) {
   // esse projeto (não o próprio domínio do Sende) é resolvido contra os
   // sites cadastrados. Se não achar nada (ex: sende.app.br, localhost),
   // segue o roteamento normal sem nenhuma alteração.
-  if (pathname === '/') {
+  // No domínio do cliente, /blog e /blog/<post> são o blog da página dele.
+  const isSitePath = pathname === '/' || pathname === '/blog' || pathname.startsWith('/blog/')
+  if (isSitePath && !isSendeHost(hostname)) {
     const slug = await resolveSiteSlug(hostname)
     if (slug) {
-      return NextResponse.rewrite(new URL(`/sites/${slug}`, req.url))
+      return NextResponse.rewrite(new URL(`/sites/${slug}${pathname === '/' ? '' : pathname}`, req.url))
     }
   }
 

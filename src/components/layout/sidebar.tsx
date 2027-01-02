@@ -51,7 +51,7 @@ const settingsItemsCrm = [
 ]
 
 const pagesItems = [
-  { href: '/my-page', icon: Globe, label: 'Minha Página' },
+  { href: '/my-page', icon: Globe, label: 'Minhas Páginas' },
 ]
 
 interface SidebarProps {

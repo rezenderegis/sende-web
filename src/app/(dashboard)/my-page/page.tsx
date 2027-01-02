@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus, Pencil, Trash2, X, Globe, ExternalLink, Sparkles, ArrowRight, LayoutGrid, Code2, Wand2 } from 'lucide-react'
 import api from '@/lib/api'
@@ -11,6 +11,16 @@ import { Textarea } from '@/components/ui/textarea'
 import { toast } from '@/hooks/use-toast'
 import { cn } from '@/lib/utils'
 import type { Site } from '@/types'
+import {
+  AskClaudeHint,
+  AskClaudeOption,
+  ClaudeConnectCard,
+  DraftBanner,
+  SiteHistory,
+  SitePosts,
+  SiteTabs,
+  type SiteTab,
+} from '@/components/sites/claude-connector'
 
 const TEMPLATES: { key: string; label: string; category: string | null; html: string }[] = [
   {
@@ -1460,7 +1470,7 @@ function SiteForm({
   if (!started) {
     return (
       <div className="space-y-8">
-        <div className="grid gap-5 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
           <div className="flex flex-col rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-teal-500 p-6 text-white shadow-lg transition-shadow hover:shadow-xl">
             <div className="mb-3 flex items-center gap-2">
               <Sparkles className="h-6 w-6" />
@@ -1513,6 +1523,8 @@ function SiteForm({
               Colar código
             </Button>
           </div>
+
+          <AskClaudeOption />
         </div>
 
         <div>
@@ -1653,7 +1665,14 @@ export default function MyPagePage() {
     queryFn: () => api.get('/sites-mine').then((r) => r.data),
   })
 
-  const editingSite = useMemo(() => sites.find((s) => s.id === editingId) ?? null, [sites, editingId])
+  const [tab, setTab] = useState<SiteTab>('page')
+  // Ao editar, busca a página de novo (traz rascunho e link de prévia e
+  // garante que o conteúdo é o mais recente, inclusive o que o Claude mudou).
+  const { data: editingSite = null, refetch: refetchEditing } = useQuery<Site | null>({
+    queryKey: ['my-site', editingId],
+    queryFn: () => api.get(`/sites-mine/${editingId}`).then((r) => r.data),
+    enabled: !!editingId,
+  })
 
   const createMutation = useMutation({
     mutationFn: (data: { name: string; slug: string; content: string }) => api.post('/sites-mine', data),
@@ -1666,14 +1685,25 @@ export default function MyPagePage() {
   })
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, ...data }: { id: string; name: string; content: string }) =>
+    mutationFn: ({ id, ...data }: { id: string; name: string; content: string; baseContentUpdatedAt?: string }) =>
       api.patch(`/sites-mine/${id}`, data),
-    onSuccess: () => {
+    onSuccess: (_res, vars) => {
       qc.invalidateQueries({ queryKey: ['my-sites'] })
+      qc.invalidateQueries({ queryKey: ['my-site', vars.id] })
+      qc.invalidateQueries({ queryKey: ['site-versions', vars.id] })
       setEditingId(null)
       toast({ title: 'Página atualizada', variant: 'success' })
     },
-    onError: () => toast({ title: 'Erro ao atualizar', variant: 'destructive' }),
+    onError: (err: any) => {
+      if (err?.response?.status === 409) {
+        // Alguém (ex.: o Claude) publicou enquanto a página estava aberta.
+        if (confirm(`${err.response.data?.message}\n\nRecarregar agora? O que você mudou aqui será perdido — copie antes se precisar.`)) {
+          refetchEditing()
+        }
+        return
+      }
+      toast({ title: err?.response?.data?.message || 'Erro ao atualizar', variant: 'destructive' })
+    },
   })
 
   const deleteMutation = useMutation({
@@ -1685,13 +1715,13 @@ export default function MyPagePage() {
     onError: () => toast({ title: 'Erro ao remover', variant: 'destructive' }),
   })
 
-  const isEditing = showCreate || !!editingSite
+  const isEditing = showCreate || !!editingId
 
   return (
     <div className={isEditing ? 'p-4 md:p-8' : 'p-4 md:p-8 max-w-4xl'}>
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-teal-900">Minha Página</h1>
+          <h1 className="text-2xl font-bold text-teal-900">Minhas Páginas</h1>
           <p className="text-sm text-muted-foreground">
             {isEditing
               ? 'Edite o conteúdo com calma — nada é publicado até você clicar em Salvar.'
@@ -1706,6 +1736,8 @@ export default function MyPagePage() {
         )}
       </div>
 
+      {!isEditing && <ClaudeConnectCard />}
+
       {showCreate && (
         <SiteForm
           onCancel={() => setShowCreate(false)}
@@ -1714,14 +1746,39 @@ export default function MyPagePage() {
         />
       )}
 
+      {editingId && !editingSite && <p className="text-sm text-muted-foreground">Carregando página...</p>}
+
       {editingSite && (
-        <SiteForm
-          key={editingSite.id}
-          initial={{ name: editingSite.name, slug: editingSite.slug, content: editingSite.content }}
-          onCancel={() => setEditingId(null)}
-          onSubmit={(data) => updateMutation.mutate({ id: editingSite.id, name: data.name, content: data.content })}
-          isPending={updateMutation.isPending}
-        />
+        <>
+          <DraftBanner site={editingSite} />
+          <AskClaudeHint site={editingSite} />
+          <SiteTabs tab={tab} onChange={setTab} />
+          {tab === 'page' && (
+            <SiteForm
+              key={`${editingSite.id}-${editingSite.contentUpdatedAt ?? ''}`}
+              initial={{ name: editingSite.name, slug: editingSite.slug, content: editingSite.content }}
+              onCancel={() => setEditingId(null)}
+              onSubmit={(data) =>
+                updateMutation.mutate({
+                  id: editingSite.id,
+                  name: data.name,
+                  content: data.content,
+                  baseContentUpdatedAt: editingSite.contentUpdatedAt,
+                })
+              }
+              isPending={updateMutation.isPending}
+            />
+          )}
+          {tab === 'blog' && <SitePosts site={editingSite} />}
+          {tab === 'history' && <SiteHistory site={editingSite} />}
+          {tab !== 'page' && (
+            <div className="mt-4 flex justify-end">
+              <Button variant="outline" onClick={() => setEditingId(null)}>
+                Voltar para a lista
+              </Button>
+            </div>
+          )}
+        </>
       )}
 
       {!isEditing &&
@@ -1746,6 +1803,11 @@ export default function MyPagePage() {
                     <span className={site.isActive ? 'rounded-full bg-teal-100 px-2 py-0.5 text-[11px] font-medium text-teal-700' : 'rounded-full bg-gray-200 px-2 py-0.5 text-[11px] font-medium text-gray-600'}>
                       {site.isActive ? 'Ativa' : 'Inativa'}
                     </span>
+                    {site.draftContent != null && (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                        Rascunho {site.draftSource === 'claude' ? 'do Claude' : ''} pendente
+                      </span>
+                    )}
                   </div>
                   {site.domain ? (
                     <a
@@ -1768,7 +1830,14 @@ export default function MyPagePage() {
                   )}
                 </div>
                 <div className="flex shrink-0 gap-1.5">
-                  <Button size="sm" variant="outline" onClick={() => setEditingId(site.id)}>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setTab('page')
+                      setEditingId(site.id)
+                    }}
+                  >
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
                   <Button

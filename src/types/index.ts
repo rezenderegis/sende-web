@@ -26,8 +26,47 @@ export interface Site {
   domain: string | null
   content: string
   isActive: boolean
+  draftContent?: string | null
+  draftNote?: string | null
+  draftSource?: string | null
+  draftUpdatedAt?: string | null
+  previewToken?: string | null
+  contentUpdatedAt?: string
   createdAt: string
   updatedAt: string
+}
+
+export interface SiteVersion {
+  id: string
+  siteId: string
+  source: 'user' | 'claude' | 'ai' | 'restore'
+  note: string | null
+  userId: string | null
+  createdAt: string
+  content?: string
+}
+
+export interface SitePost {
+  id: string
+  siteId: string
+  slug: string
+  title: string
+  excerpt: string | null
+  content?: string
+  coverImageUrl: string | null
+  status: 'draft' | 'published'
+  source: string
+  publishedAt: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export interface ClaudeConnection {
+  id: string
+  clientName: string | null
+  userName: string | null
+  createdAt: string
+  lastUsedAt: string | null
 }
 
 export interface User {

@@ -32,7 +32,10 @@ export default function LoginPage() {
     try {
       const res = await api.post('/auth/login', data)
       setAuth(res.data.user, res.data.accessToken)
-      router.push('/dashboard')
+      // ?next=/caminho volta pra onde a pessoa estava (ex.: autorizar o Claude).
+      // Só aceita caminho interno, nunca outro site.
+      const next = new URLSearchParams(window.location.search).get('next')
+      router.push(next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/dashboard')
     } catch {
       toast({ title: 'Erro', description: 'Email ou senha incorretos', variant: 'destructive' })
     }

@@ -12,6 +12,7 @@ import { toast } from '@/hooks/use-toast'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { GoogleButton, OrDivider } from '@/components/auth/google-button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 
 const schema = z.object({
@@ -56,6 +57,11 @@ export default function RegisterPage() {
           <CardDescription>Configure sua empresa no Sende</CardDescription>
         </CardHeader>
         <CardContent>
+          <GoogleButton label="Criar conta com Google" />
+          <p className="mt-2 text-center text-[11px] text-muted-foreground">
+            Comprou o Sende? Use o mesmo e-mail da compra.
+          </p>
+          <OrDivider text="ou preencha os dados" />
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <div className="space-y-2">
               <Label>Nome da empresa</Label>

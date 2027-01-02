@@ -24,7 +24,7 @@ function Item({ title, children }: { title: string; children: React.ReactNode })
 }
 
 export default function PoliticaPrivacidadePage() {
-  const updated = '13 de julho de 2025'
+  const updated = '2 de janeiro de 2027'
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 md:py-24">
@@ -64,6 +64,29 @@ export default function PoliticaPrivacidadePage() {
         <div className="mt-4 space-y-4 rounded-2xl border border-gray-100 bg-gray-50 p-5">
           <Item title="Dados de conta">
             Nome, e-mail e senha (armazenada com hash irreversível) fornecidos no cadastro.
+          </Item>
+          <Item title="Login com o Google">
+            Se você entrar com a sua conta Google, recebemos do Google apenas seu nome, e-mail e a
+            confirmação de que o e-mail é verificado. Usamos esses dados só para identificar você,
+            criar ou acessar sua conta no Sende e conferir se o e-mail corresponde a uma compra. Não
+            acessamos seus contatos, arquivos, e-mails ou qualquer outro dado da sua conta Google,
+            não compartilhamos esses dados com terceiros e não os usamos para publicidade nem para
+            treinar modelos de inteligência artificial. O uso de informações recebidas das APIs do
+            Google segue a{' '}
+            <a
+              href="https://developers.google.com/terms/api-services-user-data-policy"
+              className="text-teal-700 underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Política de Dados do Usuário dos Serviços de API do Google
+            </a>
+            , incluindo os requisitos de Uso Limitado.
+          </Item>
+          <Item title="Dados de compra">
+            Quando você compra um plano pela Kiwify, recebemos dela seu nome, e-mail, o produto
+            comprado e a situação do pagamento, para liberar ou bloquear o acesso. Não recebemos
+            dados de cartão.
           </Item>
           <Item title="Dados da empresa">
             Nome, CNPJ e informações de configuração inseridas durante a utilização da plataforma.
@@ -127,6 +150,7 @@ export default function PoliticaPrivacidadePage() {
         <ul className="mt-3 list-inside space-y-2">
           {[
             'Meta Platforms (WhatsApp Business API) — para envio e recebimento de mensagens',
+            'Kiwify — processamento de pagamentos e confirmação de compras',
             'Provedores de infraestrutura de nuvem (hospedagem segura e criptografada)',
             'Autoridades competentes, quando exigido por lei ou decisão judicial',
           ].map((item) => (
